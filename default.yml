@@ -30,10 +30,13 @@ controls:
       - path: ./lib/macos/profiles/macos-full-disk-access-for-fleetd.mobileconfig
       - path: ./lib/macos/profiles/macos-limit-ad-tracking.mobileconfig
       - path: ./lib/macos/profiles/macos-misc.mobileconfig
+      - path: ./lib/macos/profiles/macos-cis26-restrictions.mobileconfig
       - path: ./lib/macos/profiles/macos-password.mobileconfig
       - path: ./lib/macos/profiles/macos-prevent-autologon.mobileconfig
       - path: ./lib/macos/profiles/macos-secure-terminal-keyboard.mobileconfig
-      - path: ./lib/macos/profiles/macos-enable-siri.mobileconfig
+      # Siri disabled 2026-12-02 (CIS 2.5.2.1, allowAssistant=false in macos-misc).
+      # Re-adding this profile would conflict with that restriction.
+      # - path: ./lib/macos/profiles/macos-enable-siri.mobileconfig
       - path: ./lib/macos/profiles/macos-automatic-updates.mobileconfig
 
       # CrowdStrike Falcon: the sensor needs all five approvals to come up

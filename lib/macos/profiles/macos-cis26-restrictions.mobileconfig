@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  CIS macOS 26 settings that no other profile in this repo sets. Each key maps to
+  one policy in lib/macos/policies/macos-cis.policies.yml (CIS id in brackets).
+
+  Siri (CIS 2.5.2.1, allowAssistant=false) is disabled in macos-misc.mobileconfig,
+  not here, so the key lives in one place. Restrictions from several profiles
+  merge most-restrictive-wins, so allowAssistant=true elsewhere would not
+  re-enable it.
+
+  allowApplePersonalizedAdvertising is also set by macos-limit-ad-tracking, but
+  in the com.apple.AdLib domain; CIS 26 (2.6.4) reads it from applicationaccess.
+-->
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Restrictions (CIS 26)</string>
+			<key>PayloadIdentifier</key>
+			<string>com.apple.applicationaccess.478C8701-CD98-41D7-BC88-44E6C741D9ED</string>
+			<key>PayloadType</key>
+			<string>com.apple.applicationaccess</string>
+			<key>PayloadUUID</key>
+			<string>478C8701-CD98-41D7-BC88-44E6C741D9ED</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<!-- [2.3.3.9] Media Sharing -->
+			<key>allowMediaSharing</key>
+			<false/>
+			<key>allowMediaSharingModification</key>
+			<false/>
+			<!-- [2.5.1.1] External Intelligence Extensions -->
+			<key>allowExternalIntelligenceIntegrations</key>
+			<false/>
+			<key>allowExternalIntelligenceIntegrationsSignIn</key>
+			<false/>
+			<!-- [2.5.1.2] Writing Tools -->
+			<key>allowWritingTools</key>
+			<false/>
+			<!-- [2.5.1.3] Mail Summarization -->
+			<key>allowMailSummary</key>
+			<false/>
+			<!-- [2.5.1.4] Notes Summarization -->
+			<key>allowNotesTranscription</key>
+			<false/>
+			<key>allowNotesTranscriptionSummary</key>
+			<false/>
+			<!-- [2.6.4] Limit Ad Tracking -->
+			<key>allowApplePersonalizedAdvertising</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Help Apple Improve Search (CIS 26)</string>
+			<key>PayloadIdentifier</key>
+			<string>com.apple.assistant.support.A9E64E20-ED36-4C9D-AFF2-FC30E5DF3766</string>
+			<key>PayloadType</key>
+			<string>com.apple.assistant.support</string>
+			<key>PayloadUUID</key>
+			<string>A9E64E20-ED36-4C9D-AFF2-FC30E5DF3766</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<!-- [2.9.1] 2 = do not share search queries with Apple -->
+			<key>Search Queries Data Sharing Status</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Assistive Voice Improvement (CIS 26)</string>
+			<key>PayloadIdentifier</key>
+			<string>com.apple.Accessibility.9C6445F8-6583-4F87-8BA4-800B8AA253E0</string>
+			<key>PayloadType</key>
+			<string>com.apple.Accessibility</string>
+			<key>PayloadUUID</key>
+			<string>9C6445F8-6583-4F87-8BA4-800B8AA253E0</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<!-- [2.6.3.3] -->
+			<key>AXSAudioDonationSiriImprovementEnabled</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Safari Advertising Privacy (CIS 26)</string>
+			<key>PayloadIdentifier</key>
+			<string>com.apple.Safari.A0A17A68-C84A-4DA6-8E43-E3FC7AAB95A5</string>
+			<key>PayloadType</key>
+			<string>com.apple.Safari</string>
+			<key>PayloadUUID</key>
+			<string>A0A17A68-C84A-4DA6-8E43-E3FC7AAB95A5</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<!-- [6.3.6] -->
+			<key>WebKitPreferences.privateClickMeasurementEnabled</key>
+			<true/>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>CIS macOS 26: Apple Intelligence features off, media sharing off, ad tracking and search/voice data sharing off, Safari advertising privacy on. Siri is disabled by the misc restrictions profile.</string>
+	<key>PayloadDisplayName</key>
+	<string>CIS macOS 26 restrictions</string>
+	<key>PayloadIdentifier</key>
+	<string>co.huru.fleet.cis26-restrictions</string>
+	<key>PayloadOrganization</key>
+	<string>Huru</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>5827F1D8-AEF6-4C7A-92B2-0756826174AB</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

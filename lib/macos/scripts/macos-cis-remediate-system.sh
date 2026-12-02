@@ -209,13 +209,64 @@ LOG "clearing world-writable bits under /System/Volumes/Data/Library"
   | /usr/bin/grep -v '/Preferences/Audio/Data' \
   | while IFS= read -r DIR; do /bin/chmod o-w "$DIR" 2>/dev/null; done
 
-# --- Admin password required for system-wide preferences ---------------------
+# --- Admin password required for system-wide preferences [CIS 2.6.8] ----------
+# The CIS 26 query checks all eight rights below, each for shared=false,
+# group=admin, authenticate-user=true, session-owner=false. Only
+# system.preferences itself used to be fixed; live, six of the sub-rights still
+# had shared=1 (2026-12-02).
 LOG "requiring admin password for system-wide preferences"
-/usr/bin/security authorizationdb read system.preferences > /tmp/system.preferences.plist 2>/dev/null
-if [ -s /tmp/system.preferences.plist ]; then
-  /usr/bin/defaults write /tmp/system.preferences.plist shared -bool false
-  /usr/bin/security authorizationdb write system.preferences < /tmp/system.preferences.plist 2>/dev/null
-  /bin/rm -f /tmp/system.preferences.plist
+AUTH_TMP=$(/usr/bin/mktemp /private/var/tmp/authdb.cis.XXXXXX)
+for RIGHT in system.preferences system.preferences.energysaver system.preferences.network \
+             system.preferences.printing system.preferences.sharing \
+             system.preferences.softwareupdate system.preferences.startupdisk \
+             system.preferences.timemachine; do
+  if /usr/bin/security authorizationdb read "$RIGHT" > "$AUTH_TMP" 2>/dev/null && [ -s "$AUTH_TMP" ]; then
+    /usr/bin/plutil -replace shared -bool false "$AUTH_TMP"
+    /usr/bin/plutil -replace group -string admin "$AUTH_TMP"
+    /usr/bin/plutil -replace authenticate-user -bool true "$AUTH_TMP"
+    /usr/bin/plutil -replace session-owner -bool false "$AUTH_TMP"
+    /usr/bin/security authorizationdb write "$RIGHT" < "$AUTH_TMP" >/dev/null 2>&1 \
+      || LOG "  failed to write $RIGHT"
+  else
+    LOG "  could not read $RIGHT; skipped"
+  fi
+done
+/bin/rm -f "$AUTH_TMP"
+
+# --- Admin cannot unlock another user's locked session [CIS 5.7] ---------------
+# Default rule is use-login-window-ui, which lets any admin unlock the session.
+# Query wants authenticate-session-owner and NOT ...-or-admin.
+LOG "restricting screensaver unlock to the session owner"
+/usr/bin/security authorizationdb write system.login.screensaver authenticate-session-owner >/dev/null 2>&1 \
+  || LOG "  failed to write system.login.screensaver"
+
+# --- Login window shows name and password [CIS 2.11.4] ---------------------------
+# The query reads /Library/Preferences/com.apple.loginwindow.plist directly, so a
+# profile (Managed Preferences) does not satisfy it; write the plist.
+LOG "login window: name and password fields"
+/usr/bin/defaults write /Library/Preferences/com.apple.loginwindow SHOWFULLNAME -bool true
+
+# --- Sleep and display sleep on Apple Silicon [CIS 2.10.1.2] -----------------------
+# Query (per power source, Battery if present else AC): sleep <= 15,
+# displaysleep <= 10, displaysleep <= sleep. Only values that break the rule are
+# changed, so a stricter user setting (e.g. sleep 1) is kept: upstream's blanket
+# "pmset sleep 15 displaysleep 10" would make such a Mac stay awake LONGER. 0 means
+# "never" and is treated as non-compliant.
+LOG "checking sleep / display sleep timers"
+if [ "$(/usr/bin/uname -m)" = "arm64" ]; then
+  fix_sleep() {  # $1 = pmset flag (-b battery / -c AC), $2 = section header in pmset -g custom
+    local S D
+    S=$(/usr/bin/pmset -g custom | /usr/bin/awk -v h="$2" '$0 ~ "^"h {f=1; next} /^[A-Z].*:$/ {f=0} f && $1=="sleep" {print $2; exit}')
+    D=$(/usr/bin/pmset -g custom | /usr/bin/awk -v h="$2" '$0 ~ "^"h {f=1; next} /^[A-Z].*:$/ {f=0} f && $1=="displaysleep" {print $2; exit}')
+    [ -z "$S" ] && return 0                                  # no such power source
+    { [ "$D" -eq 0 ] || [ "$D" -gt 10 ]; } && D=10
+    { [ "$S" -eq 0 ] || [ "$S" -gt 15 ]; } && S=15
+    [ "$D" -gt "$S" ] && S=$D                                # system sleeps no earlier than display
+    /usr/bin/pmset "$1" sleep "$S" displaysleep "$D" 2>/dev/null
+    LOG "  $2 sleep=$S displaysleep=$D"
+  }
+  fix_sleep -b "Battery Power"
+  fix_sleep -c "AC Power"
 fi
 
 # --- Location Services -------------------------------------------------------
