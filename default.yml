@@ -49,6 +49,10 @@ controls:
 
 #      - path: ./lib/macos/profiles/macos-chrome-enrollment.mobileconfig
 
+  # Must stay here: gitops resets every omitted control to its default, and the
+  # 2026-12-02 apply without this line turned Windows MDM off for the whole fleet.
+  windows_enabled_and_configured: true
+
 #  windows_settings:
 #    custom_settings:
 #      - path: ./lib/windows/profiles/windows-firewall.xml
