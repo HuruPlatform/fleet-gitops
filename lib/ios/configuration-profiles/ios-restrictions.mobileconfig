@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadIdentifier</key>
+	<string>co.huru.fleet.ios-restrictions</string>
+	<key>PayloadUUID</key>
+	<string>F952097E-DF0E-4008-988A-2DA7541C8EFD</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadDisplayName</key>
+	<string>iPhone and iPad restrictions</string>
+	<key>PayloadDescription</key>
+	<string>Encrypted backups, no untrusted certificates, Safari fraud warnings, Apple Watch wrist detection. These keys have no effect on macOS.</string>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.applicationaccess</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadIdentifier</key>
+			<string>co.huru.fleet.ios-restrictions.applicationaccess</string>
+			<key>PayloadUUID</key>
+			<string>23762D71-D644-41B6-9952-A7682C41344B</string>
+			<key>PayloadDisplayName</key>
+			<string>iPhone and iPad restrictions</string>
+			<key>forceEncryptedBackup</key>
+			<true/>
+			<key>allowUntrustedTLSPrompt</key>
+			<false/>
+			<key>safariForceFraudWarning</key>
+			<true/>
+			<key>forceWatchWristDetection</key>
+			<true/>
+		</dict>
+	</array>
+</dict>
+</plist>

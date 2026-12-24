@@ -136,18 +136,21 @@ controls:
       - path: ./lib/macos/configuration-profiles/crowdstrike-web-filter.mobileconfig
       - path: ./lib/macos/configuration-profiles/crowdstrike-service-management.mobileconfig
       - path: ./lib/macos/configuration-profiles/crowdstrike-notification.mobileconfig
+      # iPhone and iPad. Fleet Free can't target profiles, so every profile in this list
+      # is sent to Macs, iPhones and iPads alike. Only add iOS settings that macOS ignores.
+      - path: ./lib/ios/configuration-profiles/ios-restrictions.mobileconfig
 
-  # Android (not applied yet). Fleet has no pass/fail policies for Android; these
-  # profiles enforce settings instead. Turn on Android MDM first (Fleet > Settings >
-  # Integrations > MDM): until then, any apply with this block fails.
+  # Android. Fleet has no pass/fail policies for Android; these profiles enforce
+  # settings instead. They need Android MDM (Fleet > Settings > Integrations > MDM):
+  # if it is ever turned off, any apply with this block fails.
   # Each file must use a different top-level setting. If two files set the same one,
   # Fleet applies only the last by name and marks the other as failed.
-  # android_settings:
-  #   configuration_profiles:
-  #     - path: ./lib/android/configuration-profiles/password-policy.json
-  #     - path: ./lib/android/configuration-profiles/app-install-protection.json
-  #     - path: ./lib/android/configuration-profiles/disable-screen-capture.json
-  #     - path: ./lib/android/configuration-profiles/disable-cross-profile-sharing.json
+  android_settings:
+    configuration_profiles:
+      - path: ./lib/android/configuration-profiles/password-policy.json
+      - path: ./lib/android/configuration-profiles/app-install-protection.json
+      - path: ./lib/android/configuration-profiles/disable-screen-capture.json
+      - path: ./lib/android/configuration-profiles/disable-cross-profile-sharing.json
 
   # Must stay here: gitops resets every omitted control to its default, and the
   # 2026-12-02 apply without this line turned Windows MDM off for the whole fleet.
@@ -222,10 +225,34 @@ org_settings:
   secrets:
     - secret: "$FLEET_GLOBAL_ENROLL_SECRET"
 
-# Existing list, kept as is. Fleet Free ignores this block (App Store/VPP apps need
-# Premium). On Premium, move it to a fleet file: fleetctl rejects it here.
+# Fleet Free ignores this whole block: installing App Store and Google Play apps needs
+# Premium. On Premium, move it to a fleet file, because fleetctl rejects it here.
 software:
   app_store_apps:
+    # macOS
     - app_store_id: '803453959' # Slack Desktop
     - app_store_id: '1477376905' # GitHub
     - app_store_id: '1152747299' # Figma
+    # Android (Google Play)
+    - app_store_id: 'com.Slack' # Slack
+      platform: android
+    - app_store_id: 'com.google.android.gm' # Gmail
+      platform: android
+    - app_store_id: 'com.google.android.calendar' # Google Calendar
+      platform: android
+    - app_store_id: 'com.google.android.apps.tachyon' # Google Meet
+      platform: android
+    - app_store_id: 'com.google.android.apps.dynamite' # Google Chat
+      platform: android
+    - app_store_id: 'com.google.android.apps.docs' # Google Drive
+      platform: android
+    - app_store_id: 'com.google.android.apps.docs.editors.docs' # Google Docs
+      platform: android
+    - app_store_id: 'com.google.android.apps.docs.editors.sheets' # Google Sheets
+      platform: android
+    - app_store_id: 'com.google.android.apps.docs.editors.slides' # Google Slides
+      platform: android
+    - app_store_id: 'com.atlassian.android.jira.core' # Jira
+      platform: android
+    - app_store_id: 'com.atlassian.android.confluence.core' # Confluence
+      platform: android

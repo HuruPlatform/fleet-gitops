@@ -50,15 +50,6 @@ These sit at the same path as a file in Fleet main but have Huru's own changes. 
 - `lib/macos/scripts/uninstall-fleetd-macos.sh`
 - `lib/linux/scripts/uninstall-fleetd-linux.sh`
 
-## Android: ready, not applied yet (4)
-
-Commented out in `default.yml`. See "Android" in the README.
-
-- `lib/android/configuration-profiles/password-policy.json`
-- `lib/android/configuration-profiles/app-install-protection.json`
-- `lib/android/configuration-profiles/disable-screen-capture.json`
-- `lib/android/configuration-profiles/disable-cross-profile-sharing.json`
-
 ## Needs Fleet Premium (62)
 
 Fleets, software, setup experience, label targeting or policy automations. Fleet Free skips or rejects these.
