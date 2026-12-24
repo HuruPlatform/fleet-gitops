@@ -1,0 +1,30 @@
+# The macOS part of Fleet main's it-and-security/lib/all/policies/php2shell-php-patched.yml, unchanged.
+- name: macOS - Homebrew PHP patched for PHP2Shell (CVE-2026-109618, CVE-2026-109619)
+  query: |
+    SELECT 1 WHERE NOT EXISTS (
+      SELECT 1 FROM homebrew_packages
+      WHERE (name = 'php' OR name LIKE 'php@%')
+        -- A Homebrew revision ("8.3.35_1") would otherwise outrank 8.3.36, so compare it as a 4th number
+        AND CASE
+              WHEN version LIKE '8.5.%' THEN version_compare(replace(version, '_', '.'), '8.5.12') < 0
+              WHEN version LIKE '8.4.%' THEN version_compare(replace(version, '_', '.'), '8.4.27') < 0
+              WHEN version LIKE '8.3.%' THEN version_compare(replace(version, '_', '.'), '8.3.36') < 0
+              WHEN version LIKE '8.2.%' THEN version_compare(replace(version, '_', '.'), '8.2.35') < 0
+              ELSE 1
+            END
+    );
+  critical: false
+  description: |
+    Passes when no Homebrew PHP formula is installed, or when every installed php or php@X.Y
+    formula is at or above 8.5.12, 8.4.27, 8.3.36, or 8.2.35. Fails for php@8.1 and older,
+    which Homebrew no longer updates. A Mac is only exposed when it serves web requests with
+    PHP (for example php-fpm or Apache with mod_php from Homebrew), but the fix is the same.
+    MAMP and other bundled PHP runtimes aren't covered by this policy.
+  resolution: >-
+    No action needed from you. IT runs the remediate-php2shell-macos.sh script
+    (it-and-security/lib/macos/scripts/remediate-php2shell-macos.sh) on failing hosts. It runs brew update and brew
+    upgrade for each installed PHP formula as the Homebrew owner and restarts PHP services managed by brew services.
+    If the host has php@8.1 or older, IT reaches out to replace it with a supported formula or uninstall it.
+  hidden: true
+  platform: darwin
+  calendar_events_enabled: false

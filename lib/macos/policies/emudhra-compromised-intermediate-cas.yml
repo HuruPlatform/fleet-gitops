@@ -1,0 +1,24 @@
+# The macOS part of Fleet main's it-and-security/lib/all/policies/emudhra-compromised-intermediate-cas.yml, unchanged.
+- name: fleetd CA bundle excludes compromised eMudhra roots (macOS and Linux)
+  query: |
+    SELECT 1 WHERE NOT EXISTS (
+      SELECT 1 FROM file f
+      JOIN certificates c ON c.path = f.path
+      WHERE f.path = '/opt/orbit/certs.pem'
+        AND lower(c.sha1) IN (
+          '3043fa4ff257dca0c380ee2e58ea78b23fe6bbc1',
+          'd1eb23a46d17d68fd92564c2f1f1601764d8e349'
+        )
+    );
+  critical: false
+  description: >-
+    osquery uses /opt/orbit/certs.pem to verify the Fleet server's TLS certificate. fleetd packages built before
+    the fix ship a bundle that trusts emSign ECC Root CA - G3, and osquery doesn't check revocation. Anyone holding one of the
+    eight compromised eMudhra intermediate keys could impersonate your Fleet server to osquery on this host.
+  resolution: >-
+    No action needed from you. IT runs the remove-emudhra-roots-fleetd.sh script
+    (it-and-security/lib/all/scripts/remove-emudhra-roots-fleetd.sh) on failing hosts, or reinstalls fleetd with a
+    package built by a fleetctl release that excludes the emSign roots.
+  hidden: true
+  platform: darwin,linux
+  calendar_events_enabled: false

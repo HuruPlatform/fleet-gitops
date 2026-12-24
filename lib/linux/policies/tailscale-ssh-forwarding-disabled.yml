@@ -1,0 +1,61 @@
+# The Linux part of Fleet main's it-and-security/lib/all/policies/tailscale-ssh-forwarding-disabled.yml, unchanged.
+- name: Linux - Tailscale SSH forwarding disabled (Tailworm interim mitigation)
+  query: |
+    WITH td AS (
+      -- Pad and normalize flags so " -state=" also matches --state, "-state /path", and never --encrypt-state
+      SELECT pid, replace(replace(replace(' ' || cmdline || ' ', ' --', ' -'), ' -state ', ' -state='), ' -statedir ', ' -statedir=') AS args
+      FROM processes
+      WHERE name = 'tailscaled' AND cmdline NOT LIKE '% be-child %'
+    ),
+    state AS (
+      SELECT pid, CASE
+          WHEN instr(args, ' -state=') > 0 THEN
+            replace(substr(args, instr(args, ' -state=') + 8, instr(substr(args, instr(args, ' -state=') + 8), ' ') - 1), 'tpmseal:', '')
+          WHEN instr(args, ' -statedir=') > 0 THEN
+            substr(args, instr(args, ' -statedir=') + 11, instr(substr(args, instr(args, ' -statedir=') + 11), ' ') - 1) || '/tailscaled.state'
+          ELSE '/var/lib/tailscale/tailscaled.state'
+        END AS path
+      FROM td
+    ),
+    ssh AS (
+      -- file_lines aborts the query on a missing path, so every read sits behind a CASE that checks the file first.
+      -- Values are base64; prefs are JSON. Missing, TPM-sealed, or non-file state counts as on.
+      SELECT s.pid, CASE
+          WHEN NOT EXISTS (SELECT 1 FROM file f WHERE f.path = s.path) THEN 1
+          WHEN EXISTS (SELECT 1 FROM file_lines l WHERE l.path = s.path AND l.line LIKE '%"nonce":%') THEN 1
+          ELSE coalesce((
+            SELECT max(json_extract(from_base64(rtrim(substr(l.line, instr(l.line, '": "') + 4), '",')), '$.RunSSH'))
+            FROM file_lines l
+            WHERE l.path = s.path AND l.line LIKE '%"profile-%'
+              -- Only the current profile counts; without a current-profile key, any profile does
+              AND (NOT EXISTS (SELECT 1 FROM file_lines c WHERE c.path = s.path AND c.line LIKE '%"\_current-profile":%' ESCAPE '\')
+                   OR l.line LIKE '%"' || (SELECT from_base64(rtrim(substr(c.line, instr(c.line, '": "') + 4), '",'))
+                                           FROM file_lines c WHERE c.path = s.path AND c.line LIKE '%"\_current-profile":%' ESCAPE '\') || '":%')
+          ), 0)
+        END AS ssh_on
+      FROM state s
+    )
+    SELECT 1 WHERE NOT EXISTS (
+      SELECT 1 FROM ssh
+      WHERE ssh_on = 1
+        AND NOT EXISTS (SELECT 1 FROM process_envs e
+                        WHERE e.pid = ssh.pid AND e.key = 'TS_SSH_DISABLE_FORWARDING'
+                          AND lower(e.value) IN ('1', 't', 'true'))
+    );
+  critical: false
+  description: |
+    Passes when tailscaled isn't running, when Tailscale SSH is off for the current profile
+    (including a tailscaled that never logged in), or when tailscaled runs with
+    TS_SSH_DISABLE_FORWARDING=1. Fails when Tailscale SSH is on and forwarding is allowed,
+    which lets any device an SSH rule admits use tailscaled's root privileges to reach Unix
+    sockets on this host. Also fails when the state can't be read (TPM-sealed, mem:, kube:,
+    or no file at the path), because Tailscale SSH can't be ruled out.
+  resolution: >-
+    No action needed from you. IT runs the disable-tailscale-ssh-forwarding-linux.sh script
+    (it-and-security/lib/linux/scripts/disable-tailscale-ssh-forwarding-linux.sh) on failing hosts. It sets
+    TS_SSH_DISABLE_FORWARDING=1 for tailscaled with a systemd drop-in and restarts tailscaled, which drops Tailscale
+    connections on the host for a few seconds. Tailscale SSH sessions keep working; forwarding is refused. If nobody
+    needs Tailscale SSH on the host, IT can run `tailscale set --ssh=false` instead.
+  hidden: true
+  platform: linux
+  calendar_events_enabled: false

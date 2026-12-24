@@ -13,9 +13,10 @@
 #   profiles -> PayloadIdentifier inside the .mobileconfig
 #
 # Rollout:
-#   Phase 1 (active)    - the existing Huru configuration, moved to the new layout.
-#   Phase 2 (commented) - new items. Uncomment them in a separate pull request
-#                         once phase 1 is applied and verified in Fleet.
+#   Phase 1            - existing Huru configuration in the new layout. Live since 2026-12-24.
+#   Phase 2, macOS     - new items for Macs. Active.
+#   Phase 2, Linux     - new items for Linux. Active.
+#   Phase 2, Windows   - new items for Windows, including CIS v5.0.1 in cis-windows-11.yml. Active.
 
 policies:
   # Phase 1: existing
@@ -23,67 +24,81 @@ policies:
   - path: ./lib/windows/policies/cis-windows-11.yml
   - path: ./lib/linux/policies/disk-encryption-check.yml
 
-  # Phase 2: new (not applied yet)
-  # Windows: swap cis-windows-11.yml above for cis-windows-11-v5.yml. Never list
-  # both: they share policy names. It keeps every existing policy and Huru
-  # override, fixes 33 queries that gave wrong results, and adds 58 CIS v5 checks.
-  # - path: ./lib/windows/policies/cis-windows-11-v5.yml
-  # - path: ./lib/macos/policies/crowdstrike-falcon-active.yml
-  # - path: ./lib/macos/policies/disk-space-check.yml
-  # - path: ./lib/macos/policies/battery-health-check.yml
-  # - path: ./lib/macos/policies/local-admin-count-reasonable.yml
-  # - path: ./lib/macos/policies/latest-macos.yml
-  # - path: ./lib/windows/policies/antivirus-signatures-up-to-date.yml
-  # - path: ./lib/windows/policies/all-windows-updates-installed.yml
-  # - path: ./lib/windows/policies/disk-encryption-check.yml
-  # - path: ./lib/windows/policies/secure-boot-enabled.yml
-  # - path: ./lib/windows/policies/disk-space-check.yml
-  # - path: ./lib/windows/policies/battery-health-check.yml
-  # - path: ./lib/linux/policies/disk-space-check.yml
-  # - path: ./lib/linux/policies/sshd-permitrootlogin-restricted.yml
-  # - path: ./lib/linux/policies/latest-linux.yml
-  # Known-vulnerability checks, copied unmodified from Fleet main
-  # - path: ./lib/all/policies/php2shell-php-patched.yml
-  # - path: ./lib/all/policies/java-november-2026-patched.yml
-  # - path: ./lib/all/policies/tailscale-ssh-forwarding-disabled.yml
-  # - path: ./lib/all/policies/emudhra-compromised-intermediate-cas.yml
+  # Phase 2, macOS
+  - path: ./lib/macos/policies/crowdstrike-falcon-active.yml
+  - path: ./lib/macos/policies/disk-space-check.yml
+  - path: ./lib/macos/policies/battery-health-check.yml
+  - path: ./lib/macos/policies/local-admin-count-reasonable.yml
+  - path: ./lib/macos/policies/latest-macos.yml
+  - path: ./lib/macos/policies/php2shell-php-patched.yml
+  - path: ./lib/macos/policies/java-november-2026-patched.yml
+  - path: ./lib/macos/policies/tailscale-ssh-forwarding-disabled.yml
+  - path: ./lib/macos/policies/emudhra-compromised-intermediate-cas.yml
+
+  # Phase 2, Windows
+  - path: ./lib/windows/policies/antivirus-signatures-up-to-date.yml
+  - path: ./lib/windows/policies/all-windows-updates-installed.yml
+  - path: ./lib/windows/policies/disk-encryption-check.yml
+  - path: ./lib/windows/policies/secure-boot-enabled.yml
+  - path: ./lib/windows/policies/disk-space-check.yml
+  - path: ./lib/windows/policies/battery-health-check.yml
+  - path: ./lib/windows/policies/php2shell-php-patched.yml
+  - path: ./lib/windows/policies/java-november-2026-patched.yml
+  - path: ./lib/windows/policies/emudhra-compromised-intermediate-cas.yml
+
+  # Phase 2, Linux
+  - path: ./lib/linux/policies/disk-space-check.yml
+  - path: ./lib/linux/policies/sshd-permitrootlogin-restricted.yml
+  - path: ./lib/linux/policies/latest-linux.yml
+  - path: ./lib/linux/policies/php2shell-php-patched.yml
+  - path: ./lib/linux/policies/java-november-2026-patched.yml
+  - path: ./lib/linux/policies/tailscale-ssh-forwarding-disabled.yml
+  - path: ./lib/linux/policies/emudhra-compromised-intermediate-cas.yml
 
 reports:
-  # Phase 1: existing - none
+  # Phase 2, macOS
+  - path: ./lib/macos/reports/collect-default-browser.yml
+  - path: ./lib/macos/reports/collect-safari-browser-extensions.yml
+  - path: ./lib/macos/reports/collect-xprotect-reports.yml
+  - path: ./lib/macos/reports/collect-macos-27-incompatible-apps.yml
+  - path: ./lib/macos/reports/collect-duplicate-app-copies.yml
+  - path: ./lib/macos/reports/detect-apple-intelligence.yml
+  - path: ./lib/all/reports/collect-usb-devices.yml # macOS and Linux only
 
-  # Phase 2: new (not applied yet)
-  # - path: ./lib/all/reports/collect-operating-system-information.yml
-  # - path: ./lib/all/reports/collect-local-user-accounts.yml
-  # - path: ./lib/all/reports/collect-usb-devices.yml
-  # - path: ./lib/all/reports/collect-listening-ports.yml
-  # - path: ./lib/all/reports/collect-chromium-browser-extensions.yml
-  # - path: ./lib/all/reports/collect-firefox-browser-extensions.yml
-  # - path: ./lib/all/reports/collect-known-vulnerable-chrome-extensions.yml
-  # - path: ./lib/macos/reports/collect-default-browser.yml
-  # - path: ./lib/macos/reports/collect-safari-browser-extensions.yml
-  # - path: ./lib/macos/reports/collect-xprotect-reports.yml
-  # - path: ./lib/macos/reports/collect-macos-27-incompatible-apps.yml
-  # - path: ./lib/macos/reports/detect-apple-intelligence.yml
-  # - path: ./lib/macos/reports/collect-duplicate-app-copies.yml
-  # - path: ./lib/windows/reports/collect-windows-11-hardware-readiness.yml
-  # - path: ./lib/windows/reports/all-arm-hosts.yml
-  # - path: ./lib/windows/reports/all-x86-hosts.yml
-  # - path: ./lib/windows/reports/collect-duplicate-app-copies.yml
-  # - path: ./lib/linux/reports/all-deb-hosts.yml
-  # - path: ./lib/linux/reports/all-rpm-hosts.yml
+  # Phase 2, every platform
+  - path: ./lib/all/reports/collect-operating-system-information.yml
+  - path: ./lib/all/reports/collect-local-user-accounts.yml
+  - path: ./lib/all/reports/collect-listening-ports.yml
+  - path: ./lib/all/reports/collect-chromium-browser-extensions.yml
+  - path: ./lib/all/reports/collect-firefox-browser-extensions.yml
+  - path: ./lib/all/reports/collect-known-vulnerable-chrome-extensions.yml
 
-# Phase 2: new (not applied yet). Uncomment the `labels:` key together with its
-# entries. On Fleet Free, labels group and filter hosts (host list, live
-# reports) but can't target profiles, policies or reports.
-# labels:
-#   - path: ./lib/all/labels/apple-silicon-macos-hosts.yml
-#   - path: ./lib/all/labels/arm-based-windows-hosts.yml
-#   - path: ./lib/all/labels/x86-based-windows-hosts.yml
-#   - path: ./lib/all/labels/debian-based-linux-hosts.yml
-#   - path: ./lib/all/labels/rpm-based-linux-hosts.yml
-#   - path: ./lib/all/labels/arm-based-linux-hosts.yml
-#   - path: ./lib/all/labels/x86-based-linux-hosts.yml
-#   - path: ./lib/all/labels/virtual-machines.yml
+  # Phase 2, Windows
+  - path: ./lib/windows/reports/collect-windows-11-hardware-readiness.yml
+  - path: ./lib/windows/reports/all-arm-hosts.yml
+  - path: ./lib/windows/reports/all-x86-hosts.yml
+  - path: ./lib/windows/reports/collect-duplicate-app-copies.yml
+
+  # Phase 2, Linux
+  - path: ./lib/linux/reports/all-deb-hosts.yml
+  - path: ./lib/linux/reports/all-rpm-hosts.yml
+
+# On Fleet Free, labels group and filter hosts (host list, live reports) but
+# can't target profiles, policies or reports.
+labels:
+  # Phase 2, macOS
+  - path: ./lib/all/labels/apple-silicon-macos-hosts.yml
+
+  # Phase 2, Windows
+  - path: ./lib/all/labels/arm-based-windows-hosts.yml
+  - path: ./lib/all/labels/x86-based-windows-hosts.yml
+  - path: ./lib/all/labels/virtual-machines.yml # every platform
+
+  # Phase 2, Linux
+  - path: ./lib/all/labels/debian-based-linux-hosts.yml
+  - path: ./lib/all/labels/rpm-based-linux-hosts.yml
+  - path: ./lib/all/labels/arm-based-linux-hosts.yml
+  - path: ./lib/all/labels/x86-based-linux-hosts.yml
 
 agent_options:
   path: ./lib/all/agent-options/agent-options.yml
@@ -155,24 +170,29 @@ controls:
     - path: ./lib/windows/scripts/disable-screen-capture.ps1
     - path: ./lib/windows/scripts/corp-huru-hosts.ps1
 
-    # Phase 2: new (not applied yet)
-    # - path: ./lib/macos/scripts/uninstall-fleetd-macos.sh
-    # - path: ./lib/macos/scripts/enable-touch-id-sudo.sh
-    # - path: ./lib/windows/scripts/enable-ms-defender.ps1
-    # - path: ./lib/windows/scripts/uninstall-zoom.ps1
-    # - path: ./lib/linux/scripts/uninstall-fleetd-linux.sh
-    # - path: ./lib/linux/scripts/update-linux-os.sh
-    # - path: ./lib/all/scripts/configure-npmrc-min-release-age.sh
-    # - path: ./lib/all/scripts/configure-npmrc-min-release-age.ps1
+    # Phase 2, macOS. Added to the script library only: nothing runs until
+    # someone starts it on a host.
+    - path: ./lib/macos/scripts/uninstall-fleetd-macos.sh
+    - path: ./lib/macos/scripts/enable-touch-id-sudo.sh
+    - path: ./lib/all/scripts/configure-npmrc-min-release-age.sh # macOS and Linux
     # Fixes for the known-vulnerability checks. IT runs these on failing hosts.
-    # - path: ./lib/macos/scripts/remediate-php2shell-macos.sh
-    # - path: ./lib/linux/scripts/remediate-php2shell-linux.sh
-    # - path: ./lib/windows/scripts/mitigate-php2shell-windows.ps1
-    # - path: ./lib/macos/scripts/disable-tailscale-ssh-forwarding-macos.sh
-    # - path: ./lib/linux/scripts/disable-tailscale-ssh-forwarding-linux.sh
-    # - path: ./lib/all/scripts/remove-emudhra-roots-fleetd.sh
-    # - path: ./lib/macos/scripts/remove-emudhra-roots-macos-system.sh
-    # - path: ./lib/windows/scripts/remove-emudhra-roots-fleetd.ps1
+    - path: ./lib/macos/scripts/remediate-php2shell-macos.sh
+    - path: ./lib/macos/scripts/disable-tailscale-ssh-forwarding-macos.sh
+    - path: ./lib/macos/scripts/remove-emudhra-roots-macos-system.sh
+    - path: ./lib/all/scripts/remove-emudhra-roots-fleetd.sh # macOS and Linux
+
+    # Phase 2, Windows
+    - path: ./lib/windows/scripts/enable-ms-defender.ps1
+    - path: ./lib/windows/scripts/uninstall-zoom.ps1
+    - path: ./lib/all/scripts/configure-npmrc-min-release-age.ps1
+    - path: ./lib/windows/scripts/mitigate-php2shell-windows.ps1
+    - path: ./lib/windows/scripts/remove-emudhra-roots-fleetd.ps1
+
+    # Phase 2, Linux
+    - path: ./lib/linux/scripts/uninstall-fleetd-linux.sh
+    - path: ./lib/linux/scripts/update-linux-os.sh
+    - path: ./lib/linux/scripts/remediate-php2shell-linux.sh
+    - path: ./lib/linux/scripts/disable-tailscale-ssh-forwarding-linux.sh
 
 org_settings:
   features:

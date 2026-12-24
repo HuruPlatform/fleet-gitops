@@ -1,0 +1,41 @@
+# The Windows part of Fleet main's it-and-security/lib/all/policies/php2shell-php-patched.yml, unchanged.
+- name: Windows - PHP builds patched for PHP2Shell (CVE-2026-109618, CVE-2026-109619)
+  query: |
+    WITH candidates AS (
+      SELECT path FROM file
+      WHERE path LIKE 'C:\php%\php.exe' OR path LIKE 'C:\Program Files\PHP\php.exe'
+         OR path LIKE 'C:\Program Files\PHP\%\php.exe' OR path LIKE 'C:\Program Files (x86)\PHP\%\php.exe'
+         OR path LIKE 'C:\xampp\php\php.exe' OR path LIKE 'C:\wamp64\bin\php\%\php.exe'
+         OR path LIKE 'C:\wamp\bin\php\%\php.exe' OR path LIKE 'C:\laragon\bin\php\%\php.exe'
+         OR path LIKE 'C:\tools\php%\php.exe' OR path LIKE 'C:\inetpub\PHP\%\php.exe'
+         OR path LIKE 'C:\Program Files\iis express\PHP\%\php.exe'
+      UNION
+      SELECT DISTINCT path FROM processes
+      WHERE name IN ('php.exe', 'php-cgi.exe', 'php-win.exe') AND path <> ''
+    )
+    SELECT 1 WHERE NOT EXISTS (
+      SELECT 1 FROM candidates c
+      JOIN file f ON f.path = c.path
+      WHERE CASE
+              WHEN f.file_version LIKE '8.5.%' THEN version_compare(f.file_version, '8.5.12') < 0
+              WHEN f.file_version LIKE '8.4.%' THEN version_compare(f.file_version, '8.4.27') < 0
+              WHEN f.file_version LIKE '8.3.%' THEN version_compare(f.file_version, '8.3.36') < 0
+              WHEN f.file_version LIKE '8.2.%' THEN version_compare(f.file_version, '8.2.35') < 0
+              ELSE 1
+            END
+    );
+  critical: false
+  description: |
+    Passes when no PHP build is found, or when every php.exe in the common install locations
+    (C:\php*, Program Files\PHP, XAMPP, WAMP, Laragon, Chocolatey, inetpub) and every running
+    php.exe, php-cgi.exe, or php-win.exe reports a file version at or above 8.5.12, 8.4.27,
+    8.3.36, or 8.2.35. PHP 8.1 and older Windows builds have no fix and always fail.
+  resolution: >-
+    No action needed from you. IT downloads the fixed build for the same branch and architecture from
+    https://windows.php.net/download/, replaces the PHP directory, and restarts IIS (iisreset) or the Apache service
+    so php-cgi.exe workers load the new build. For XAMPP, WAMP, or Laragon, IT installs the bundle's updated PHP.
+    Until then, IT can run the mitigate-php2shell-windows.ps1 script
+    (it-and-security/lib/windows/scripts/mitigate-php2shell-windows.ps1) to disable session upload progress.
+  hidden: true
+  platform: windows
+  calendar_events_enabled: false

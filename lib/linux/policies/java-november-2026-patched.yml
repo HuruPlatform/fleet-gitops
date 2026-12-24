@@ -1,0 +1,62 @@
+# The Linux part of Fleet main's it-and-security/lib/all/policies/java-november-2026-patched.yml, unchanged.
+- name: Linux - Java runtimes patched for November 2026 Java SE update (Java4Shell, CVE-2026-114938)
+  query: |
+    WITH pkgs AS (
+      -- Every OpenJDK JRE/JDK package depends on the jre-headless package, so checking it covers them all
+      SELECT version AS raw FROM deb_packages
+      WHERE status IN ('install ok installed', 'hold ok installed')
+        AND (name GLOB 'openjdk-[0-9]*-jre-headless'
+             OR name GLOB 'temurin-[0-9]*-jdk' OR name GLOB 'temurin-[0-9]*-jre')
+      UNION ALL
+      SELECT version FROM rpm_packages
+      WHERE name GLOB 'java-*-openjdk-headless'
+         OR name GLOB 'temurin-[0-9]*-jdk' OR name GLOB 'temurin-[0-9]*-jre'
+    ),
+    no_epoch AS (
+      SELECT CASE WHEN instr(raw, ':') > 0 THEN substr(raw, instr(raw, ':') + 1) ELSE raw END AS s
+      FROM pkgs WHERE raw <> ''
+    ),
+    no_build AS (
+      SELECT CASE WHEN instr(s, '+') > 0 THEN substr(s, 1, instr(s, '+') - 1) ELSE s END AS s
+      FROM no_epoch
+    ),
+    normalized AS (
+      -- Java 8 appears as 8u504-ga-... (deb) or 1.8.0.472.b08 (rpm); rewrite both as 8.0.<update>
+      SELECT CASE
+               WHEN s GLOB '8u[0-9]*' THEN '8.0.' || CAST(substr(s, 3) AS INTEGER)
+               WHEN s GLOB '1.8.0[._]*' THEN '8.0.' || CAST(substr(s, 7) AS INTEGER)
+               WHEN instr(s, '-') > 0 THEN substr(s, 1, instr(s, '-') - 1)
+               ELSE s
+             END AS v
+      FROM no_build
+    ),
+    checked AS (
+      SELECT v, CAST(v AS INTEGER) AS major FROM normalized
+    )
+    SELECT 1 WHERE NOT EXISTS (
+      SELECT 1 FROM checked
+      WHERE CASE major
+              WHEN 8 THEN version_compare(v, '8.0.513') < 0
+              WHEN 11 THEN version_compare(v, '11.0.33.1') < 0
+              WHEN 17 THEN version_compare(v, '17.0.21.1') < 0
+              WHEN 21 THEN version_compare(v, '21.0.13.1') < 0
+              WHEN 25 THEN version_compare(v, '25.0.5.1') < 0
+              WHEN 27 THEN version_compare(v, '27.0.1.1') < 0
+              ELSE 1
+            END
+    );
+  critical: false
+  description: |
+    Passes when no Java package is installed, or when every OpenJDK or Temurin package (deb or rpm) is at or
+    above Oracle's November 2026 patched build for its line: 8u513, 11.0.33.1, 17.0.21.1, 21.0.13.1,
+    25.0.5.1 or 27.0.1.1. Fails when a package is older than that, or is an end-of-life Java version. Only
+    distro and Temurin packages are checked. Tarball installs under /opt, SDKMAN, containers, and Corretto or
+    Zulu packages aren't covered.
+  resolution: >-
+    Upgrade the Java packages with your package manager, for example `sudo apt update && sudo apt install
+    --only-upgrade 'openjdk-*'` or `sudo dnf upgrade 'java-*-openjdk*'`. If you installed Temurin from Adoptium's
+    repository, run the same command with `'temurin-*'`. Then restart any running Java services. Remove
+    end-of-life Java versions or replace them with a supported LTS (17, 21 or 25). If your distro hasn't published
+    the patched build yet, this policy keeps failing until the update reaches the repository.
+  platform: linux
+  calendar_events_enabled: false

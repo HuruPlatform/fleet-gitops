@@ -39,24 +39,29 @@ files reference Fleet's own `$DOGFOOD_*` variables, so don't apply them as-is.
 
 ## Rollout
 
-`default.yml` is split into two phases:
+Everything below went live on 2026-12-24. `default.yml` marks each block with its phase.
 
-1. **Phase 1 (active):** everything that runs in Fleet today, moved to the new
-   layout: 632 policies, 24 macOS profiles and 16 scripts, with the same values.
-   The scripts have new file names, so Fleet removes and re-adds each one.
-2. **Phase 2 (commented out):** new items from Fleet's `main`: 83 policies,
-   19 reports, 8 labels and 16 scripts, plus 33 corrected Windows queries. After
-   phase 1 is applied and looks right, open a separate pull request that:
-   - replaces `cis-windows-11.yml` with `cis-windows-11-v5.yml` (never list both:
-     they share policy names), then delete the old file;
-   - uncomments the other `# Phase 2` lines and the `# labels:` key.
+| Phase | What |
+|---|---|
+| 1 | The existing Huru configuration in the new layout: 632 policies, 24 macOS profiles, 16 scripts |
+| 2, macOS | 9 policies, 7 reports, 1 label, 7 scripts |
+| 2, Linux | 7 policies, 2 reports, 4 labels, 4 scripts |
+| 2, Windows | 62 policies (53 from CIS v5.0.1), 33 corrected queries, 4 reports, 3 labels, 5 scripts |
+| 2, every platform | 6 reports |
 
-The 33 corrected queries matter. For example, today's checks for services such as
-IIS, FTP and SSH Server look up a registry key that never exists, so they pass on
-every PC. Expect some Windows PCs to start failing once phase 2 is live.
+The 33 corrected Windows queries gave wrong results before. For example, the checks for
+IIS, FTP and SSH Server looked up a registry key that never exists, so they passed on
+every PC. PCs that start failing them were already out of line.
 
-`fleetctl gitops --dry-run` prints totals, not a list of changes. For phase 1 it
-should say `would've applied 632 policies` and `would've applied 16 scripts`.
+## Applying changes safely
+
+**Only one person applies at a time, and only from an up-to-date, pushed branch.** An
+apply makes Fleet match that copy of `default.yml` exactly, so an older or edited local
+copy removes whatever someone else just added.
+
+`fleetctl gitops --dry-run` prints totals, plus a `[-] would've deleted` line for each
+policy it would remove. Stop if you see one you didn't expect. The totals today are
+`710 policies`, `19 reports` and `32 scripts`.
 
 ## Adding or changing something
 
@@ -101,7 +106,7 @@ Rules that keep existing data safe:
 ## Regular upkeep
 
 - `lib/macos/policies/latest-macos.yml` and `lib/linux/policies/latest-linux.yml`
-  (phase 2) pin minimum OS versions. Bump them when Apple or a Linux
+  pin minimum OS versions. Bump them when Apple or a Linux
   distribution ships an update, or hosts keep passing on old versions.
 - `fleetctl gitops` resets anything left out of `default.yml`. Policies, reports,
   labels, scripts and profiles that exist only in the Fleet UI are deleted, and
@@ -134,8 +139,7 @@ and contain Huru edits:
 | File | Policies | Compared with Fleet `main` (2026-12-24) |
 |---|---|---|
 | `lib/macos/policies/cis-macos-26.yml` | 111 | In sync, plus 4 Huru overrides and 21 Huru-only checks |
-| `lib/windows/policies/cis-windows-11.yml` | 520 | CIS v3.0.0. 33 queries are out of date; 25 are Huru overrides |
-| `lib/windows/policies/cis-windows-11-v5.yml` | 578 | Phase 2: the same policies corrected, plus 58 new in CIS v5.0.1 |
+| `lib/windows/policies/cis-windows-11.yml` | 573 | CIS v5.0.1. In sync, except 25 queries that Huru changed and policies Fleet has since dropped |
 
 When syncing, take Fleet's query only where Huru hasn't changed it, and keep the
 existing `name:` values. Fleet prefixes names with `[macOS 26] CIS -` or
@@ -143,15 +147,18 @@ existing `name:` values. Fleet prefixes names with `[macOS 26] CIS -` or
 
 ## Dry run from a laptop
 
-Install `fleetctl` at the server's version, then:
+Install `fleetctl` at the server's version, log in with your Fleet account, then:
 
 ```bash
+npm install -g fleetctl@5.0.1
+fleetctl config set --address https://fleet.shared.huru.co
+fleetctl login
 export FLEET_URL=https://fleet.shared.huru.co
-export FLEET_API_TOKEN=...            # API-only user token
 export FLEET_GLOBAL_ENROLL_SECRET=... # from the team password manager
-fleetctl config set --address "$FLEET_URL" --token "$FLEET_API_TOKEN"
 FLEET_DRY_RUN_ONLY=true ./gitops.sh
 ```
+
+`./gitops.sh` without `FLEET_DRY_RUN_ONLY=true` applies for real.
 
 ## CI secrets (GitHub repository secrets)
 

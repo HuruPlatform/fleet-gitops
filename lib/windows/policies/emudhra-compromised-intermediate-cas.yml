@@ -1,0 +1,38 @@
+# The Windows part of Fleet main's it-and-security/lib/all/policies/emudhra-compromised-intermediate-cas.yml, unchanged.
+- name: Windows has Microsoft's blocklist for compromised eMudhra intermediates
+  query: |
+    SELECT 1 FROM registry
+    WHERE key = 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\SystemCertificates\AuthRoot\AutoUpdate'
+      AND name = 'DisallowedCertLastSyncTime'
+      AND substr(data, 15, 2) || substr(data, 13, 2) || substr(data, 11, 2) || substr(data, 9, 2) ||
+          substr(data, 7, 2) || substr(data, 5, 2) || substr(data, 3, 2) || substr(data, 1, 2) >= '01DD60EF1D89C000'
+    UNION
+    SELECT 1 WHERE (
+      SELECT COUNT(DISTINCT upper(sha1)) FROM certificates
+      WHERE store_location = 'LocalMachine'
+        AND store IN ('Untrusted Certificates', 'Disallowed')
+        AND upper(sha1) IN (
+          'A99B289464F3B44343270A7A1E910F02370483FE', '1396BE1372BC93DFA2A433CA964DBA91548A6E57',
+          '5F014E0DB3BB8F950E0598AB280846D383FC57BE', '5DFA19197D1C1CF629AF7C0CD865543C5050227C',
+          'F33ACD1F5D31AA81AC18C72C928446226D3D5914', '19069BD6533BFF93FB67C71FB3376B4EA7402C3B',
+          '8AD23BC78845D6FAAE1D534BAC89F0E36BA55A11', '4B0944C14F8C2CCBA4E4F32104AD920FA15EE331',
+          '7FCC31AAB874CE6C8EE8584F54CFD08646B54117', '305FC1E253DCAB71B95D4995DAE3CB09D562F22A',
+          'C988F3D0CC1629FFC43165D6464C9B6EF73D6E48', '8588708E875A1F8AA83524F3559080F7E17068C7',
+          'D33195A244046A3263FB5E0E83C6803A5B2E7BC3', 'EE26D7AE3CC71718F6E07D7D0095076F0C158F63',
+          '1F4A5D178F8B6A8EF0F6784155BD5FEA91158B12', '7FDE64753A957B98F172FD2AB0D922551909C7BA'
+        )
+    ) = 16;
+  critical: false
+  description: >-
+    Microsoft blocked the compromised eMudhra intermediates (TLS and code signing) on 2026-10-20 through the
+    disallowed certificate list that Windows downloads automatically. The policy passes when that list was last
+    synced on or after 2026-10-21 (UTC), or when all 16 certificates are in the Untrusted Certificates store.
+  resolution: >-
+    No action needed from you. Windows downloads the updated disallowed certificate list automatically. If it keeps
+    failing, IT checks that the host can reach Windows Update and that the "Turn off Automatic Root Certificates
+    Update" Group Policy (DisableRootAutoUpdate) isn't enabled. IT can also run the
+    remove-emudhra-roots-fleetd.ps1 script (it-and-security/lib/windows/scripts/remove-emudhra-roots-fleetd.ps1)
+    to report the host's last sync time and remove the affected roots from fleetd's CA bundle.
+  hidden: true
+  platform: windows
+  calendar_events_enabled: false

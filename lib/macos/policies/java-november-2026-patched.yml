@@ -1,0 +1,67 @@
+# The macOS part of Fleet main's it-and-security/lib/all/policies/java-november-2026-patched.yml, unchanged.
+- name: macOS - Java runtimes patched for November 2026 Java SE update (Java4Shell, CVE-2026-114938)
+  query: |
+    WITH jdks AS (
+      SELECT value AS raw FROM plist
+      WHERE path LIKE '/Library/Java/JavaVirtualMachines/%/Contents/Info.plist'
+        AND key = 'JavaVM' AND subkey = 'JVMVersion'
+      UNION ALL
+      SELECT value FROM plist
+      WHERE path LIKE '/Users/%/Library/Java/JavaVirtualMachines/%/Contents/Info.plist'
+        AND key = 'JavaVM' AND subkey = 'JVMVersion'
+      UNION ALL
+      SELECT value FROM plist
+      WHERE path = '/Library/Internet Plug-Ins/JavaAppletPlugin.plugin/Contents/Info.plist'
+        AND key = 'JavaVM' AND subkey = 'JVMVersion'
+      UNION ALL
+      -- Drop the Homebrew revision ("17.0.21_1") so it isn't read as a Java update number
+      SELECT CASE WHEN instr(version, '_') > 0 THEN substr(version, 1, instr(version, '_') - 1) ELSE version END
+      FROM homebrew_packages
+      WHERE type = 'formula' AND (name = 'openjdk' OR name LIKE 'openjdk@%')
+    ),
+    no_build AS (
+      SELECT CASE WHEN instr(raw, '+') > 0 THEN substr(raw, 1, instr(raw, '+') - 1) ELSE raw END AS s
+      FROM jdks WHERE raw <> ''
+    ),
+    normalized AS (
+      -- Java 8 reports 1.8.0_511, 1.8.0_511-b33 or 1.8.0-512 (Homebrew); compare it as 8.0.<update>
+      SELECT CASE
+               WHEN s GLOB '1.8.0[._-]*' THEN '8.0.' || CAST(substr(s, 7) AS INTEGER)
+               WHEN instr(s, '-') > 0 THEN substr(s, 1, instr(s, '-') - 1)
+               ELSE s
+             END AS v
+      FROM no_build
+    ),
+    checked AS (
+      SELECT v, CAST(v AS INTEGER) AS major FROM normalized
+    )
+    SELECT 1 WHERE NOT EXISTS (
+      SELECT 1 FROM checked
+      WHERE CASE major
+              WHEN 8 THEN version_compare(v, '8.0.513') < 0
+              WHEN 11 THEN version_compare(v, '11.0.33.1') < 0
+              WHEN 17 THEN version_compare(v, '17.0.21.1') < 0
+              WHEN 21 THEN version_compare(v, '21.0.13.1') < 0
+              WHEN 25 THEN version_compare(v, '25.0.5.1') < 0
+              WHEN 27 THEN version_compare(v, '27.0.1.1') < 0
+              ELSE 1
+            END
+    );
+  critical: false
+  description: |
+    Passes when no Java runtime is found, or when every JDK/JRE is at or above Oracle's November 2026
+    patched build for its line: 8u513, 11.0.33.1, 17.0.21.1, 21.0.13.1, 25.0.5.1 or 27.0.1.1. Fails when a
+    runtime is older than that, or is an end-of-life Java version (for example 23 or 24). Java4Shell only affects
+    Intel and AMD processors with AVX-512, but this update also fixes flaws that affect Apple silicon Macs. Checks
+    JDKs in /Library/Java/JavaVirtualMachines and ~/Library/Java/JavaVirtualMachines (Oracle, Temurin, Zulu,
+    Corretto and IntelliJ-downloaded JDKs), the Java browser plugin, and Homebrew openjdk formulas. Java copies
+    bundled inside apps and SDKMAN installs aren't checked.
+  resolution: >-
+    Update every Java on your Mac to the latest patched build. For Homebrew, run `brew update && brew list
+    --formula | grep '^openjdk' | xargs -r brew upgrade`. For a JDK in
+    /Library/Java/JavaVirtualMachines, install the newest update from the same vendor (Oracle, Adoptium Temurin,
+    Azul Zulu or Amazon Corretto), then delete the old JDK folder. If you're on an end-of-life Java version like
+    23 or 24, move to Java 25 (LTS). If your vendor hasn't published a patched build yet, this policy keeps
+    failing until they do. Ask in #help-it if you're not sure which JDKs your projects need.
+  platform: darwin
+  calendar_events_enabled: false

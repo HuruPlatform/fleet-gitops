@@ -2,14 +2,14 @@
 
 Synced with Fleet's own repo ([`it-and-security/`](https://github.com/fleetdm/fleet/tree/main/it-and-security), `main` at
 `3e01fd2`, 2026-12-24). Only files on an active `- path:` line in `default.yml` are deployed.
-Everything below is either waiting for phase 2 or an unmodified copy of Fleet's file, kept for reference.
+Everything below is an unmodified copy of Fleet's file, kept for reference.
 
 Before enabling a reference file, read it: many use Fleet's Slack channels, `$DOGFOOD_*` variables or
 labels that don't exist here, and some need setup Huru doesn't have.
 
 ## Newer version available in Fleet main
 
-We deploy an older copy of these files. They stay as they are in phase 1, so nothing existing changes.
+We deploy an older copy of these files.
 
 | File | What main changed |
 |---|---|
@@ -22,100 +22,33 @@ We deploy an older copy of these files. They stay as they are in phase 1, so not
 
 These sit at the same path as a file in Fleet main but have Huru's own changes. Don't overwrite them when syncing.
 
+- `lib/macos/policies/disk-space-check.yml`
+- `lib/macos/policies/battery-health-check.yml`
+- `lib/macos/policies/local-admin-count-reasonable.yml`
+- `lib/macos/policies/latest-macos.yml`
+- `lib/windows/policies/antivirus-signatures-up-to-date.yml`
+- `lib/windows/policies/all-windows-updates-installed.yml`
+- `lib/windows/policies/disk-encryption-check.yml`
+- `lib/windows/policies/secure-boot-enabled.yml`
+- `lib/windows/policies/disk-space-check.yml`
+- `lib/windows/policies/battery-health-check.yml`
+- `lib/linux/policies/disk-space-check.yml`
+- `lib/linux/policies/sshd-permitrootlogin-restricted.yml`
+- `lib/linux/policies/latest-linux.yml`
+- `lib/macos/reports/collect-xprotect-reports.yml`
+- `lib/macos/reports/detect-apple-intelligence.yml`
+- `lib/windows/reports/all-arm-hosts.yml`
+- `lib/windows/reports/all-x86-hosts.yml`
+- `lib/linux/reports/all-deb-hosts.yml`
+- `lib/linux/reports/all-rpm-hosts.yml`
 - `lib/all/agent-options/agent-options.yml`
 - `lib/macos/configuration-profiles/disable-bluetooth-file-sharing.mobileconfig`
 - `lib/macos/configuration-profiles/disable-safari-safefiles.mobileconfig`
 - `lib/macos/configuration-profiles/firewall.mobileconfig`
 - `lib/macos/configuration-profiles/misc.mobileconfig`
 - `lib/macos/configuration-profiles/prevent-autologon.mobileconfig`
-- `lib/macos/policies/disk-space-check.yml`
-- `lib/macos/policies/battery-health-check.yml`
-- `lib/macos/policies/local-admin-count-reasonable.yml`
-- `lib/macos/policies/latest-macos.yml`
-- `lib/windows/policies/antivirus-signatures-up-to-date.yml`
-- `lib/windows/policies/all-windows-updates-installed.yml`
-- `lib/windows/policies/disk-encryption-check.yml`
-- `lib/windows/policies/secure-boot-enabled.yml`
-- `lib/windows/policies/disk-space-check.yml`
-- `lib/windows/policies/battery-health-check.yml`
-- `lib/linux/policies/disk-space-check.yml`
-- `lib/linux/policies/sshd-permitrootlogin-restricted.yml`
-- `lib/linux/policies/latest-linux.yml`
-- `lib/macos/reports/collect-xprotect-reports.yml`
-- `lib/macos/reports/detect-apple-intelligence.yml`
-- `lib/windows/reports/all-arm-hosts.yml`
-- `lib/windows/reports/all-x86-hosts.yml`
-- `lib/linux/reports/all-deb-hosts.yml`
-- `lib/linux/reports/all-rpm-hosts.yml`
 - `lib/macos/scripts/uninstall-fleetd-macos.sh`
 - `lib/linux/scripts/uninstall-fleetd-linux.sh`
-
-## Phase 2: ready, not applied yet (62)
-
-Commented out in `default.yml`. See "Rollout" in the README.
-
-- `lib/windows/policies/cis-windows-11-v5.yml`
-- `lib/macos/policies/crowdstrike-falcon-active.yml`
-- `lib/macos/policies/disk-space-check.yml`
-- `lib/macos/policies/battery-health-check.yml`
-- `lib/macos/policies/local-admin-count-reasonable.yml`
-- `lib/macos/policies/latest-macos.yml`
-- `lib/windows/policies/antivirus-signatures-up-to-date.yml`
-- `lib/windows/policies/all-windows-updates-installed.yml`
-- `lib/windows/policies/disk-encryption-check.yml`
-- `lib/windows/policies/secure-boot-enabled.yml`
-- `lib/windows/policies/disk-space-check.yml`
-- `lib/windows/policies/battery-health-check.yml`
-- `lib/linux/policies/disk-space-check.yml`
-- `lib/linux/policies/sshd-permitrootlogin-restricted.yml`
-- `lib/linux/policies/latest-linux.yml`
-- `lib/all/policies/php2shell-php-patched.yml`
-- `lib/all/policies/java-november-2026-patched.yml`
-- `lib/all/policies/tailscale-ssh-forwarding-disabled.yml`
-- `lib/all/policies/emudhra-compromised-intermediate-cas.yml`
-- `lib/all/reports/collect-operating-system-information.yml`
-- `lib/all/reports/collect-local-user-accounts.yml`
-- `lib/all/reports/collect-usb-devices.yml`
-- `lib/all/reports/collect-listening-ports.yml`
-- `lib/all/reports/collect-chromium-browser-extensions.yml`
-- `lib/all/reports/collect-firefox-browser-extensions.yml`
-- `lib/all/reports/collect-known-vulnerable-chrome-extensions.yml`
-- `lib/macos/reports/collect-default-browser.yml`
-- `lib/macos/reports/collect-safari-browser-extensions.yml`
-- `lib/macos/reports/collect-xprotect-reports.yml`
-- `lib/macos/reports/collect-macos-27-incompatible-apps.yml`
-- `lib/macos/reports/detect-apple-intelligence.yml`
-- `lib/macos/reports/collect-duplicate-app-copies.yml`
-- `lib/windows/reports/collect-windows-11-hardware-readiness.yml`
-- `lib/windows/reports/all-arm-hosts.yml`
-- `lib/windows/reports/all-x86-hosts.yml`
-- `lib/windows/reports/collect-duplicate-app-copies.yml`
-- `lib/linux/reports/all-deb-hosts.yml`
-- `lib/linux/reports/all-rpm-hosts.yml`
-- `lib/all/labels/apple-silicon-macos-hosts.yml`
-- `lib/all/labels/arm-based-windows-hosts.yml`
-- `lib/all/labels/x86-based-windows-hosts.yml`
-- `lib/all/labels/debian-based-linux-hosts.yml`
-- `lib/all/labels/rpm-based-linux-hosts.yml`
-- `lib/all/labels/arm-based-linux-hosts.yml`
-- `lib/all/labels/x86-based-linux-hosts.yml`
-- `lib/all/labels/virtual-machines.yml`
-- `lib/macos/scripts/uninstall-fleetd-macos.sh`
-- `lib/macos/scripts/enable-touch-id-sudo.sh`
-- `lib/windows/scripts/enable-ms-defender.ps1`
-- `lib/windows/scripts/uninstall-zoom.ps1`
-- `lib/linux/scripts/uninstall-fleetd-linux.sh`
-- `lib/linux/scripts/update-linux-os.sh`
-- `lib/all/scripts/configure-npmrc-min-release-age.sh`
-- `lib/all/scripts/configure-npmrc-min-release-age.ps1`
-- `lib/macos/scripts/remediate-php2shell-macos.sh`
-- `lib/linux/scripts/remediate-php2shell-linux.sh`
-- `lib/windows/scripts/mitigate-php2shell-windows.ps1`
-- `lib/macos/scripts/disable-tailscale-ssh-forwarding-macos.sh`
-- `lib/linux/scripts/disable-tailscale-ssh-forwarding-linux.sh`
-- `lib/all/scripts/remove-emudhra-roots-fleetd.sh`
-- `lib/macos/scripts/remove-emudhra-roots-macos-system.sh`
-- `lib/windows/scripts/remove-emudhra-roots-fleetd.ps1`
 
 ## Needs Fleet Premium (62)
 
@@ -297,3 +230,12 @@ Heavy on hosts, a big behavior change, or needs a decision.
 - `lib/macos/scripts/update-safari.sh`
 - `lib/windows/policies/no-duplicate-app-copies.yml`
 - `lib/windows/policies/update-slack.yml`
+
+## Used through per-platform copies (4)
+
+Fleet main keeps macOS, Linux and Windows checks in one file. Huru splits them into `lib/<platform>/policies/` under the same file name, so each platform can be switched on separately. Never list these originals too: the policy names would clash.
+
+- `lib/all/policies/emudhra-compromised-intermediate-cas.yml`
+- `lib/all/policies/java-november-2026-patched.yml`
+- `lib/all/policies/php2shell-php-patched.yml`
+- `lib/all/policies/tailscale-ssh-forwarding-disabled.yml`
