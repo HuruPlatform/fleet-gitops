@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>iPhone and iPad work domains</string>
+	<key>PayloadIdentifier</key>
+	<string>co.huru.fleet.ios-managed-domains</string>
+	<key>PayloadOrganization</key>
+	<string>Huru</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>74596FE2-2202-4076-9BB6-E9B7D1C50BCB</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadDescription</key>
+	<string>Files downloaded in Safari from these domains count as work files and open only in work (managed) apps. This key has no effect on macOS.</string>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.domains</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadIdentifier</key>
+			<string>co.huru.fleet.ios-managed-domains.domains</string>
+			<key>PayloadUUID</key>
+			<string>BBF1F08D-6B15-4A8F-A1C2-E5FDE7AF55D5</string>
+			<key>PayloadDisplayName</key>
+			<string>iPhone and iPad work domains</string>
+			<key>WebDomains</key>
+			<array>
+				<!-- huru.co alone doesn't cover its subdomains. -->
+				<string>huru.co</string>
+				<string>*.huru.co</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

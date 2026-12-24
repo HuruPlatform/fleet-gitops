@@ -51,8 +51,8 @@ Everything below went live on 2026-12-24. `default.yml` marks each block with it
 | 2, Linux | 7 policies, 2 reports, 4 labels, 4 scripts |
 | 2, Windows | 62 policies (53 from CIS v5.0.1), 33 corrected queries, 4 reports, 3 labels, 5 scripts |
 | 2, every platform | 6 reports |
-| Android | 8 profiles: see [Android](#android) |
-| iPhone and iPad | 2 profiles, plus work apps and a passcode sent by command: see [iPhone and iPad](#iphone-and-ipad) |
+| Android | 10 profiles: see [Android](#android) |
+| iPhone and iPad | 3 profiles, plus work apps and a passcode sent by command: see [iPhone and iPad](#iphone-and-ipad) |
 
 The 33 corrected Windows queries gave wrong results before. For example, the checks for
 IIS, FTP and SSH Server looked up a registry key that never exists, so they passed on
@@ -66,11 +66,12 @@ managed with configuration profiles.
 **Fleet Free can't target profiles.** Everything under `apple_settings:` in `default.yml`
 is sent to every Mac, iPhone and iPad. What happens next depends on the profile:
 
-- Two always show as **Failed** on an iPhone, and that is expected:
-  - `Enforce password length (8 characters)` is marked Mac-only (`TargetDeviceType` `5`), so
-    its 10-wrong-passwords limit, which would erase an iPhone, never reaches one. **Keep
-    that marker.**
-  - `CrowdStrike - Notifications` only installs on supervised iPhones.
+- Two are commented out in `default.yml` for now (2026-12-24), because iPhones refuse them
+  and show them as **Failed**. This turns them off on Macs too:
+  - `password.mobileconfig` holds the Mac password and screen lock rules. It is marked
+    Mac-only (`TargetDeviceType` `5`), so its 10-wrong-passwords limit, which would erase an
+    iPhone, never reaches one. **Keep that marker** when turning it back on.
+  - `crowdstrike-notification.mobileconfig` only installs on supervised iPhones.
 - `crowdstrike-web-filter.mobileconfig` has a `ContentFilterUUID` so that iPhones accept it.
   Macs ignore that key, and on an iPhone the filter covers no apps.
 - The rest install. Most do nothing on an iPhone, but these do:
@@ -108,6 +109,10 @@ for f in lib/ios/commands/install-*.xml; do fleetctl mdm run-command --payload="
 - An app is either work or personal. A personal account inside a managed Gmail app counts
   as work, so personal mail belongs in another app.
 - Managed apps and their data are removed when the iPhone leaves Fleet.
+- `ios-managed-domains.mobileconfig` lists the company web domains (`huru.co` and its
+  subdomains). Files downloaded from them in Safari count as work files, so they open only
+  in managed apps. It doesn't sort accounts inside an app. Don't add shared sites such as
+  `drive.google.com`: they would catch personal files too.
 - New iPhones don't get the apps by themselves.
 
 ### iPhone passcode
@@ -132,7 +137,7 @@ with configuration profiles instead, which enforce settings on the device.
 
 | File in `lib/android/configuration-profiles/` | What it does |
 |---|---|
-| `password-policy.json` | 8 characters with letters and symbols, no reuse of the last 5, changed yearly, unlock with the password once a day. Matches the Mac rules |
+| `password-policy.json` | 8 characters with letters and symbols, no reuse of the last 5, changed yearly, unlock with the password once a day |
 | `app-install-protection.json` | Blocks apps from outside Google Play and keeps Play Protect on |
 | `disable-screen-capture.json` | Blocks screenshots and screen recording, as on Macs and Windows |
 | `disable-cross-profile-sharing.json` | Stops work data being copied or shared to personal apps |
@@ -140,13 +145,23 @@ with configuration profiles instead, which enforce settings on the device.
 | `lock-screen-privacy.json` | Hides the content of work notifications while locked, and stops trusted places or devices keeping the phone unlocked |
 | `disable-assistant-screen-access.json` | Stops assistant apps reading the work screen. Shows as Failed below Android 15 |
 | `minimum-android-version.json` | Needs Android 14, the oldest version Google still patches |
+| `require-company-account.json` | The work profile must be signed in with an account from the company's Google Workspace. Google removes any other account used for that sign-in and asks again |
+| `compliance-grace-periods.json` | How long a phone has to meet the two rules above before its work profile is blocked, then deleted. Keep it as long as either is in use |
 
 [docs/iso-27001-phones.md](docs/iso-27001-phones.md) maps these to ISO 27001 controls.
 
-**A work profile can be blocked and then deleted by Google's own rules.** If the phone's
-password doesn't meet the policy, the work profile is blocked at once and deleted after
-10 days. A phone below Android 14 is blocked after 7 days, and its work profile is deleted
-after 30. The personal side is never touched.
+**A phone that doesn't meet a rule loses its work profile.** The personal side is never
+touched.
+
+| Rule not met | Work profile blocked | Work profile deleted |
+|---|---|---|
+| Password policy (Google's default) | At once | After 10 days |
+| Company Google account | After 3 days | After 30 days |
+| Android 14 or later | After 7 days | After 30 days |
+
+`disable-adding-google-work-accounts.json` would also stop people adding other Google
+accounts to the work profile later. It isn't in use: check first that it doesn't block the
+company sign-in.
 
 They need Android MDM (Fleet > **Settings > Integrations > MDM**), which is on. If it is
 ever turned off, every apply fails until the `android_settings:` block in `default.yml`

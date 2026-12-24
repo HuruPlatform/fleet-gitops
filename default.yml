@@ -144,6 +144,7 @@ controls:
       # is sent to Macs, iPhones and iPads alike. Only add iOS settings that macOS ignores.
       - path: ./lib/ios/configuration-profiles/ios-restrictions.mobileconfig
       - path: ./lib/ios/configuration-profiles/ios-work-data.mobileconfig
+      - path: ./lib/ios/configuration-profiles/ios-managed-domains.mobileconfig
 
   # Android. Fleet has no pass/fail policies for Android; these profiles enforce
   # settings instead. They need Android MDM (Fleet > Settings > Integrations > MDM):
@@ -159,6 +160,11 @@ controls:
       # Work apps only open on Android 14 (API 34) or later: Google no longer patches 13.
       # An older phone is blocked after 7 days and loses its work profile after 30.
       - path: ./lib/android/configuration-profiles/minimum-android-version.json
+      # The work profile only accepts accounts from the company's Google Workspace.
+      - path: ./lib/android/configuration-profiles/require-company-account.json
+      # Keep this with the two profiles above. Without it, Google blocks the work profile
+      # at once and deletes it after 10 days.
+      - path: ./lib/android/configuration-profiles/compliance-grace-periods.json
       - path: ./lib/android/configuration-profiles/lock-screen-timeout.json
       - path: ./lib/android/configuration-profiles/lock-screen-privacy.json
       # Needs Android 15. Older phones show it as failed and nothing else changes.
@@ -239,13 +245,17 @@ org_settings:
 
 # Fleet Free ignores this whole block: installing App Store and Google Play apps needs
 # Premium. On Premium, move it to a fleet file, because fleetctl rejects it here.
+#
+# app_store_apps is Fleet's name for BOTH stores; there is no separate Google Play setting:
+#   Apple App Store: the ID is a number
+#   Google Play:     the ID is a package name such as com.Slack, plus "platform: android"
 software:
   app_store_apps:
-    # macOS
+    # Apple App Store: Mac apps
     - app_store_id: '803453959' # Slack Desktop
     - app_store_id: '1477376905' # GitHub
     - app_store_id: '1152747299' # Figma
-    # Android (Google Play)
+    # Google Play: Android apps
     - app_store_id: 'com.Slack' # Slack
       platform: android
     - app_store_id: 'com.google.android.gm' # Gmail

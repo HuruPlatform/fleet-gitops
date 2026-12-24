@@ -1,0 +1,22 @@
+{
+  "policyEnforcementRules": [
+    {
+      "settingName": "minimumApiLevel",
+      "blockAction": {
+        "blockAfterDays": 7
+      },
+      "wipeAction": {
+        "wipeAfterDays": 30
+      }
+    },
+    {
+      "settingName": "workAccountSetupConfig",
+      "blockAction": {
+        "blockAfterDays": 3
+      },
+      "wipeAction": {
+        "wipeAfterDays": 30
+      }
+    }
+  ]
+}
