@@ -139,6 +139,7 @@ controls:
       # iPhone and iPad. Fleet Free can't target profiles, so every profile in this list
       # is sent to Macs, iPhones and iPads alike. Only add iOS settings that macOS ignores.
       - path: ./lib/ios/configuration-profiles/ios-restrictions.mobileconfig
+      - path: ./lib/ios/configuration-profiles/ios-work-data.mobileconfig
 
   # Android. Fleet has no pass/fail policies for Android; these profiles enforce
   # settings instead. They need Android MDM (Fleet > Settings > Integrations > MDM):

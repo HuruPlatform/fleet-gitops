@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadIdentifier</key>
+	<string>co.huru.fleet.ios-work-data</string>
+	<key>PayloadUUID</key>
+	<string>7C9C8682-3368-4EC0-B164-43E8DBA11F8C</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadDisplayName</key>
+	<string>iPhone and iPad work data separation</string>
+	<key>PayloadDescription</key>
+	<string>Stops files and copied text moving between work (managed) and personal apps. These keys have no effect on macOS.</string>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.applicationaccess</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadIdentifier</key>
+			<string>co.huru.fleet.ios-work-data.applicationaccess</string>
+			<key>PayloadUUID</key>
+			<string>7716E4E8-C130-4F60-9954-B4B40E0593D1</string>
+			<key>PayloadDisplayName</key>
+			<string>iPhone and iPad work data separation</string>
+			<key>allowOpenFromManagedToUnmanaged</key>
+			<false/>
+			<key>allowOpenFromUnmanagedToManaged</key>
+			<false/>
+			<key>requireManagedPasteboard</key>
+			<true/>
+			<key>forceAirDropUnmanaged</key>
+			<true/>
+			<key>allowManagedAppsCloudSync</key>
+			<false/>
+		</dict>
+	</array>
+</dict>
+</plist>

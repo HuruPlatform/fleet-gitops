@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Command</key>
+	<dict>
+		<key>RequestType</key>
+		<string>InstallApplication</string>
+		<key>iTunesStoreID</key>
+		<integer>507874739</integer>
+		<key>InstallAsManaged</key>
+		<true/>
+		<key>ChangeManagementState</key>
+		<string>Managed</string>
+		<key>ManagementFlags</key>
+		<integer>1</integer>
+		<key>Options</key>
+		<dict>
+			<key>PurchaseMethod</key>
+			<integer>0</integer>
+		</dict>
+	</dict>
+	<key>CommandUUID</key>
+	<string>744F529B-435B-45CE-9B92-7E3F765CFFFC</string>
+</dict>
+</plist>

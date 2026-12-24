@@ -20,7 +20,7 @@ lib/                           # same folder tree as Fleet's it-and-security/lib
   windows/                     # policies, reports, scripts, ...
   linux/                       # policies, reports, scripts, ...
   android/                     # configuration-profiles
-  ios/                         # configuration-profiles (ios-restrictions in use, rest is reference)
+  ios/                         # configuration-profiles, commands (install work apps)
   ipados/                      # reference only
 archive/                       # files that are NOT deployed (see archive/README.md)
 fleets/                        # Fleet's team files, reference only (Premium)
@@ -51,7 +51,7 @@ Everything below went live on 2026-12-24. `default.yml` marks each block with it
 | 2, Windows | 62 policies (53 from CIS v5.0.1), 33 corrected queries, 4 reports, 3 labels, 5 scripts |
 | 2, every platform | 6 reports |
 | Android | 4 profiles: see [Android](#android) |
-| iPhone and iPad | 1 profile: see [iPhone and iPad](#iphone-and-ipad) |
+| iPhone and iPad | 2 profiles: see [iPhone and iPad](#iphone-and-ipad) |
 
 The 33 corrected Windows queries gave wrong results before. For example, the checks for
 IIS, FTP and SSH Server looked up a registry key that never exists, so they passed on
@@ -81,6 +81,29 @@ is sent to every Mac, iPhone and iPad. What happens next depends on the profile:
 `lib/ios/configuration-profiles/ios-restrictions.mobileconfig` adds settings that Apple
 supports only on iOS and iPadOS, so Macs ignore them: encrypted backups, no untrusted
 certificates, Safari fraud warnings and Apple Watch wrist detection.
+
+### Separating work and personal apps
+
+iPhones have no separate work side. Apple marks single apps as *managed* (work), and
+`ios-work-data.mobileconfig` stops files, copied text and AirDrop moving between managed
+and personal apps, and keeps managed apps out of iCloud. It does nothing until the work
+apps are managed.
+
+Fleet's own app installs need Premium, but Fleet Free can send Apple's install command.
+Run this once for each new iPhone to send all seven work apps:
+
+```bash
+for f in lib/ios/commands/install-*.xml; do fleetctl mdm run-command --payload="$f" --hosts="IPHONE-SERIAL"; done
+```
+
+- Tested on 2026-12-24 on one iPhone (iOS 27.2.1): all seven apps were reported as
+  `Managed`, and copying from Slack to Notes was blocked.
+- The user has to accept the prompt and be signed in to the App Store. If they already have
+  the app, they are asked to let the company manage it.
+- An app is either work or personal. A personal account inside a managed Gmail app counts
+  as work, so personal mail belongs in another app.
+- Managed apps and their data are removed when the iPhone leaves Fleet.
+- New iPhones don't get the apps by themselves.
 
 No profile sets a passcode on iPhones yet. One marked iPhone-only (`TargetDeviceType` `1`)
 would do it, but would probably show as Failed on every Mac.
@@ -121,6 +144,10 @@ the personal side of the phone:
 1. Open the **Personal** tab in the app list, then the Play Store without the briefcase.
 2. If it shows only Fleet, tap the profile picture and switch to a personal Google account.
 3. Install Slack, Jira and the others as usual.
+
+Fleet plans to fix this on Fleet Free: people would be able to install any Google Play app
+in the work profile ([fleetdm/fleet#56322](https://github.com/fleetdm/fleet/issues/56322),
+planned for 5.5.0 as of 2026-12-24). Check it at each Fleet upgrade.
 
 Apps installed this way are outside the work profile, so the screenshot and data-sharing
 profiles above don't cover them, and Fleet can't add, block or remove them.
