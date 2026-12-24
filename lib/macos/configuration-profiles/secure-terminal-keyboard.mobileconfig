@@ -18,8 +18,6 @@
 	<string>00B46A57-12BF-4FC3-AE79-3E0BEA66A973</string>
 	<key>PayloadVersion</key>
 	<integer>1</integer>
-	<key>TargetDeviceType</key>
-	<integer>5</integer>
     <key>PayloadRemovalDisallowed</key>
     <true/>
 	<key>PayloadContent</key>

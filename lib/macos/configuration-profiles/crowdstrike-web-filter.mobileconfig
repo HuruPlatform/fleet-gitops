@@ -15,6 +15,8 @@
             <false/>
             <key>FilterSockets</key>
             <true/>
+            <key>ContentFilterUUID</key>
+            <string>F64A9420-0003-45CF-A36A-E5AC9C23F9C6</string>
             <key>FilterType</key>
             <string>Plugin</string>
             <key>Organization</key>

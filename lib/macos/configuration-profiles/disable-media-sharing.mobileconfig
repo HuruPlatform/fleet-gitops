@@ -18,8 +18,6 @@
 	<string>F8C75AB0-FDE9-46D0-A929-EC109BA61706</string>
 	<key>PayloadVersion</key>
 	<integer>1</integer>
-	<key>TargetDeviceType</key>
-	<integer>5</integer>
     <key>PayloadRemovalDisallowed</key>
     <true/>
 	<key>PayloadContent</key>

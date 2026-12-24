@@ -51,7 +51,5 @@
 	<string>60A76297-E69F-4A31-838F-6FCCE793F57B</string>
 	<key>PayloadVersion</key>
 	<integer>1</integer>
-	<key>TargetDeviceType</key>
-	<integer>5</integer>
 </dict>
 </plist>

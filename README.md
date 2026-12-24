@@ -66,11 +66,13 @@ managed with configuration profiles.
 **Fleet Free can't target profiles.** Everything under `apple_settings:` in `default.yml`
 is sent to every Mac, iPhone and iPad. What happens next depends on the profile:
 
-- Profiles with `TargetDeviceType` set to `5` (Mac) are rejected by iPhones and show as
-  **Failed** there. That is expected. The Mac password profile is one of them, so its
-  10-wrong-passwords limit, which would erase an iPhone, never reaches one. **Keep that
-  marker.**
-- `CrowdStrike - Notifications` and `CrowdStrike - Web Filter` also fail on iPhones.
+- Two always show as **Failed** on an iPhone, and that is expected:
+  - `Enforce password length (8 characters)` is marked Mac-only (`TargetDeviceType` `5`), so
+    its 10-wrong-passwords limit, which would erase an iPhone, never reaches one. **Keep
+    that marker.**
+  - `CrowdStrike - Notifications` only installs on supervised iPhones.
+- `crowdstrike-web-filter.mobileconfig` has a `ContentFilterUUID` so that iPhones accept it.
+  Macs ignore that key, and on an iPhone the filter covers no apps.
 - The rest install. Most do nothing on an iPhone, but these do:
 
 | Mac profile | Effect on an iPhone |
@@ -115,6 +117,9 @@ locks the screen after 5 minutes. It never erases the phone. It is sent by comma
 a profile in `default.yml` would show as Failed on every Mac. `passcode.mobileconfig` next
 to it is the readable version. After changing it, rebuild the command's `Payload` with
 `base64 -i lib/ios/commands/passcode.mobileconfig`.
+
+Don't add `TargetDeviceType` `5` to a Mac profile unless it could harm an iPhone: iPhones
+ignore settings they don't know, but show a marked profile as Failed.
 
 Before adding another iOS setting, check in
 [Apple's list](https://github.com/apple/device-management/tree/release/mdm/profiles) that
