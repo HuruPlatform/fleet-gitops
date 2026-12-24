@@ -1,0 +1,6 @@
+{
+  "advancedSecurityOverrides": {
+    "untrustedAppsPolicy": "DISALLOW_INSTALL",
+    "googlePlayProtectVerifyApps": "VERIFY_APPS_ENFORCED"
+  }
+}

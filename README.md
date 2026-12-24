@@ -19,7 +19,8 @@ lib/                           # same folder tree as Fleet's it-and-security/lib
   macos/                       # configuration-profiles, policies, reports, scripts, ...
   windows/                     # policies, reports, scripts, ...
   linux/                       # policies, reports, scripts, ...
-  ios/ ipados/ android/        # reference only
+  android/                     # configuration-profiles (ready, not applied yet)
+  ios/ ipados/                 # reference only
 archive/                       # files that are NOT deployed (see archive/README.md)
 fleets/                        # Fleet's team files, reference only (Premium)
 docs/cis/                      # CIS remediation notes (not read by Fleet)
@@ -39,7 +40,7 @@ files reference Fleet's own `$DOGFOOD_*` variables, so don't apply them as-is.
 
 ## Rollout
 
-Everything below went live on 2026-12-24. `default.yml` marks each block with its phase.
+Phases 1 and 2 went live on 2026-12-24. `default.yml` marks each block with its phase.
 
 | Phase | What |
 |---|---|
@@ -48,10 +49,44 @@ Everything below went live on 2026-12-24. `default.yml` marks each block with it
 | 2, Linux | 7 policies, 2 reports, 4 labels, 4 scripts |
 | 2, Windows | 62 policies (53 from CIS v5.0.1), 33 corrected queries, 4 reports, 3 labels, 5 scripts |
 | 2, every platform | 6 reports |
+| Android | 4 profiles. Not applied yet: see [Android](#android) |
 
 The 33 corrected Windows queries gave wrong results before. For example, the checks for
 IIS, FTP and SSH Server looked up a registry key that never exists, so they passed on
 every PC. PCs that start failing them were already out of line.
+
+## Android
+
+Fleet's pass/fail policies, reports and scripts don't run on Android. Android is managed
+with configuration profiles instead, which enforce settings on the device.
+
+| File in `lib/android/configuration-profiles/` | What it does |
+|---|---|
+| `password-policy.json` | 8 characters with letters and symbols, no reuse of the last 5, changed yearly, unlock with the password once a day. Matches the Mac rules |
+| `app-install-protection.json` | Blocks apps from outside Google Play and keeps Play Protect on |
+| `disable-screen-capture.json` | Blocks screenshots and screen recording, as on Macs and Windows |
+| `disable-cross-profile-sharing.json` | Stops work data being copied or shared to personal apps |
+
+To switch them on:
+
+1. Turn on Android MDM in Fleet: **Settings > Integrations > MDM**. It needs a Google
+   admin account.
+2. Uncomment the `# android_settings:` block in `default.yml`. Before step 1, every apply
+   with this block fails.
+3. Enroll one test phone, apply, and check the phone before enrolling more.
+
+On Fleet Free these apply to every enrolled Android device, personal phones included.
+
+These are ready but not in the block, because each one restricts people more:
+`disable-camera.json`, `disable-face-and-biometrics-unlock.json`,
+`disable-adding-work-accounts.json`, `disable-adding-google-work-accounts.json` and
+`set-default-browser-to-chrome.json`. `require-separate-work-profile-lock.json` can't be
+used together with `password-policy.json`: both set `passwordPolicies`, so Fleet would
+apply only one of them.
+
+Source: Fleet main's
+[`docs/solutions/android/`](https://github.com/fleetdm/fleet/tree/main/docs/solutions/android).
+Huru's password policy leaves out Fleet's "wipe after 10 wrong passwords" setting.
 
 ## Applying changes safely
 

@@ -137,6 +137,18 @@ controls:
       - path: ./lib/macos/configuration-profiles/crowdstrike-service-management.mobileconfig
       - path: ./lib/macos/configuration-profiles/crowdstrike-notification.mobileconfig
 
+  # Android (not applied yet). Fleet has no pass/fail policies for Android; these
+  # profiles enforce settings instead. Turn on Android MDM first (Fleet > Settings >
+  # Integrations > MDM): until then, any apply with this block fails.
+  # Each file must use a different top-level setting. If two files set the same one,
+  # Fleet applies only the last by name and marks the other as failed.
+  # android_settings:
+  #   configuration_profiles:
+  #     - path: ./lib/android/configuration-profiles/password-policy.json
+  #     - path: ./lib/android/configuration-profiles/app-install-protection.json
+  #     - path: ./lib/android/configuration-profiles/disable-screen-capture.json
+  #     - path: ./lib/android/configuration-profiles/disable-cross-profile-sharing.json
+
   # Must stay here: gitops resets every omitted control to its default, and the
   # 2026-12-02 apply without this line turned Windows MDM off for the whole fleet.
   # Fleet 5 name (was windows_enabled_and_configured); needs server and fleetctl
