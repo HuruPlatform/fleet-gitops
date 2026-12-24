@@ -20,11 +20,12 @@ lib/                           # same folder tree as Fleet's it-and-security/lib
   windows/                     # policies, reports, scripts, ...
   linux/                       # policies, reports, scripts, ...
   android/                     # configuration-profiles
-  ios/                         # configuration-profiles, commands (install work apps)
+  ios/                         # configuration-profiles, commands (work apps, passcode)
   ipados/                      # reference only
 archive/                       # files that are NOT deployed (see archive/README.md)
 fleets/                        # Fleet's team files, reference only (Premium)
 docs/cis/                      # CIS remediation notes (not read by Fleet)
+docs/iso-27001-phones.md       # ISO 27001 controls covered on Android and iPhone
 docs/fleet-reference-files.md  # which Fleet files are here but not deployed, and why
 ```
 
@@ -50,8 +51,8 @@ Everything below went live on 2026-12-24. `default.yml` marks each block with it
 | 2, Linux | 7 policies, 2 reports, 4 labels, 4 scripts |
 | 2, Windows | 62 policies (53 from CIS v5.0.1), 33 corrected queries, 4 reports, 3 labels, 5 scripts |
 | 2, every platform | 6 reports |
-| Android | 4 profiles: see [Android](#android) |
-| iPhone and iPad | 2 profiles: see [iPhone and iPad](#iphone-and-ipad) |
+| Android | 8 profiles: see [Android](#android) |
+| iPhone and iPad | 2 profiles, plus work apps and a passcode sent by command: see [iPhone and iPad](#iphone-and-ipad) |
 
 The 33 corrected Windows queries gave wrong results before. For example, the checks for
 IIS, FTP and SSH Server looked up a registry key that never exists, so they passed on
@@ -80,7 +81,9 @@ is sent to every Mac, iPhone and iPad. What happens next depends on the profile:
 
 `lib/ios/configuration-profiles/ios-restrictions.mobileconfig` adds settings that Apple
 supports only on iOS and iPadOS, so Macs ignore them: encrypted backups, no untrusted
-certificates, Safari fraud warnings and Apple Watch wrist detection.
+certificates, Safari fraud warnings, Apple Watch wrist detection, a private lock screen
+(no notification history, Today view or Control Center), no apps from unknown company
+developers and a pairing code for AirPlay.
 
 ### Separating work and personal apps
 
@@ -90,7 +93,7 @@ and personal apps, and keeps managed apps out of iCloud. It does nothing until t
 apps are managed.
 
 Fleet's own app installs need Premium, but Fleet Free can send Apple's install command.
-Run this once for each new iPhone to send all seven work apps:
+Run this once for each new iPhone to send all seven work apps and the passcode rule:
 
 ```bash
 for f in lib/ios/commands/install-*.xml; do fleetctl mdm run-command --payload="$f" --hosts="IPHONE-SERIAL"; done
@@ -105,8 +108,13 @@ for f in lib/ios/commands/install-*.xml; do fleetctl mdm run-command --payload="
 - Managed apps and their data are removed when the iPhone leaves Fleet.
 - New iPhones don't get the apps by themselves.
 
-No profile sets a passcode on iPhones yet. One marked iPhone-only (`TargetDeviceType` `1`)
-would do it, but would probably show as Failed on every Mac.
+### iPhone passcode
+
+`lib/ios/commands/install-passcode.xml` requires at least 6 digits, refuses simple codes and
+locks the screen after 5 minutes. It never erases the phone. It is sent by command because
+a profile in `default.yml` would show as Failed on every Mac. `passcode.mobileconfig` next
+to it is the readable version. After changing it, rebuild the command's `Payload` with
+`base64 -i lib/ios/commands/passcode.mobileconfig`.
 
 Before adding another iOS setting, check in
 [Apple's list](https://github.com/apple/device-management/tree/release/mdm/profiles) that
@@ -123,6 +131,17 @@ with configuration profiles instead, which enforce settings on the device.
 | `app-install-protection.json` | Blocks apps from outside Google Play and keeps Play Protect on |
 | `disable-screen-capture.json` | Blocks screenshots and screen recording, as on Macs and Windows |
 | `disable-cross-profile-sharing.json` | Stops work data being copied or shared to personal apps |
+| `lock-screen-timeout.json` | Locks the phone after 5 minutes without use |
+| `lock-screen-privacy.json` | Hides the content of work notifications while locked, and stops trusted places or devices keeping the phone unlocked |
+| `disable-assistant-screen-access.json` | Stops assistant apps reading the work screen. Shows as Failed below Android 15 |
+| `minimum-android-version.json` | Needs Android 14, the oldest version Google still patches |
+
+[docs/iso-27001-phones.md](docs/iso-27001-phones.md) maps these to ISO 27001 controls.
+
+**A work profile can be blocked and then deleted by Google's own rules.** If the phone's
+password doesn't meet the policy, the work profile is blocked at once and deleted after
+10 days. A phone below Android 14 is blocked after 7 days, and its work profile is deleted
+after 30. The personal side is never touched.
 
 They need Android MDM (Fleet > **Settings > Integrations > MDM**), which is on. If it is
 ever turned off, every apply fails until the `android_settings:` block in `default.yml`

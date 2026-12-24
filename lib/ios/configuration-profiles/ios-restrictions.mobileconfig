@@ -37,6 +37,16 @@
 			<true/>
 			<key>forceWatchWristDetection</key>
 			<true/>
+			<key>allowLockScreenNotificationsView</key>
+			<false/>
+			<key>allowLockScreenTodayView</key>
+			<false/>
+			<key>allowLockScreenControlCenter</key>
+			<false/>
+			<key>allowEnterpriseAppTrust</key>
+			<false/>
+			<key>forceAirPlayOutgoingRequestsPairingPassword</key>
+			<true/>
 		</dict>
 	</array>
 </dict>

@@ -152,6 +152,13 @@ controls:
       - path: ./lib/android/configuration-profiles/app-install-protection.json
       - path: ./lib/android/configuration-profiles/disable-screen-capture.json
       - path: ./lib/android/configuration-profiles/disable-cross-profile-sharing.json
+      # Work apps only open on Android 14 (API 34) or later: Google no longer patches 13.
+      # An older phone is blocked after 7 days and loses its work profile after 30.
+      - path: ./lib/android/configuration-profiles/minimum-android-version.json
+      - path: ./lib/android/configuration-profiles/lock-screen-timeout.json
+      - path: ./lib/android/configuration-profiles/lock-screen-privacy.json
+      # Needs Android 15. Older phones show it as failed and nothing else changes.
+      - path: ./lib/android/configuration-profiles/disable-assistant-screen-access.json
 
   # Must stay here: gitops resets every omitted control to its default, and the
   # 2026-12-02 apply without this line turned Windows MDM off for the whole fleet.

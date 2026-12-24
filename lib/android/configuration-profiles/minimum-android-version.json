@@ -1,0 +1,14 @@
+{
+  "minimumApiLevel": 34,
+  "policyEnforcementRules": [
+    {
+      "settingName": "minimumApiLevel",
+      "blockAction": {
+        "blockAfterDays": 7
+      },
+      "wipeAction": {
+        "wipeAfterDays": 30
+      }
+    }
+  ]
+}

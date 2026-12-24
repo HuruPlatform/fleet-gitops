@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.mobiledevice.passwordpolicy</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadIdentifier</key>
+			<string>co.huru.fleet.ios-passcode.passwordpolicy</string>
+			<key>PayloadUUID</key>
+			<string>B6952D7B-2225-40CA-87A6-2E6E6AC450A4</string>
+			<key>PayloadDisplayName</key>
+			<string>iPhone and iPad passcode</string>
+			<key>forcePIN</key>
+			<true/>
+			<key>allowSimple</key>
+			<false/>
+			<key>minLength</key>
+			<integer>6</integer>
+			<key>maxInactivity</key>
+			<integer>5</integer>
+			<key>maxGracePeriod</key>
+			<integer>0</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Requires a passcode of at least 6 digits and locks the screen after 5 minutes.</string>
+	<key>PayloadDisplayName</key>
+	<string>iPhone and iPad passcode</string>
+	<key>PayloadIdentifier</key>
+	<string>co.huru.fleet.ios-passcode</string>
+	<key>PayloadOrganization</key>
+	<string>Huru</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>9805F040-B458-4598-9C30-923606B20D67</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>TargetDeviceType</key>
+	<integer>1</integer>
+</dict>
+</plist>
