@@ -164,6 +164,10 @@ controls:
       - path: ./lib/android/configuration-profiles/minimum-android-version.json
       # The work profile only accepts accounts from the company's Google Workspace.
       - path: ./lib/android/configuration-profiles/require-company-account.json
+      # Company accounts only: stops people adding or removing Google accounts in the work
+      # profile. If a phone can't sign in with its company account, comment this out: it may
+      # block that sign-in.
+      - path: ./lib/android/configuration-profiles/disable-adding-google-work-accounts.json
       # Keep this with the two profiles above. Without it, Google blocks the work profile
       # at once and deletes it after 10 days.
       - path: ./lib/android/configuration-profiles/compliance-grace-periods.json

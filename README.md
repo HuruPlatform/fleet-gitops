@@ -51,7 +51,7 @@ Everything below went live on 2026-12-24. `default.yml` marks each block with it
 | 2, Linux | 7 policies, 2 reports, 4 labels, 4 scripts |
 | 2, Windows | 62 policies (53 from CIS v5.0.1), 33 corrected queries, 4 reports, 3 labels, 5 scripts |
 | 2, every platform | 6 reports |
-| Android | 10 profiles: see [Android](#android) |
+| Android | 11 profiles: see [Android](#android) |
 | iPhone and iPad | 3 profiles, plus work apps and a passcode sent by command: see [iPhone and iPad](#iphone-and-ipad) |
 
 The 33 corrected Windows queries gave wrong results before. For example, the checks for
@@ -146,7 +146,8 @@ with configuration profiles instead, which enforce settings on the device.
 | `disable-assistant-screen-access.json` | Stops assistant apps reading the work screen. Shows as Failed below Android 15 |
 | `minimum-android-version.json` | Needs Android 14, the oldest version Google still patches |
 | `require-company-account.json` | The work profile must be signed in with an account from the company's Google Workspace. Google removes any other account used for that sign-in and asks again |
-| `compliance-grace-periods.json` | How long a phone has to meet the two rules above before its work profile is blocked, then deleted. Keep it as long as either is in use |
+| `disable-adding-google-work-accounts.json` | People can't add or remove Google accounts in the work profile, so only the company account stays there |
+| `compliance-grace-periods.json` | How long a phone has to meet the Android version and company account rules before its work profile is blocked, then deleted. Keep it as long as either is in use |
 
 [docs/iso-27001-phones.md](docs/iso-27001-phones.md) maps these to ISO 27001 controls.
 
@@ -159,9 +160,9 @@ touched.
 | Company Google account | After 3 days | After 30 days |
 | Android 14 or later | After 7 days | After 30 days |
 
-`disable-adding-google-work-accounts.json` would also stop people adding other Google
-accounts to the work profile later. It isn't in use: check first that it doesn't block the
-company sign-in.
+**If a phone can't sign in with its company account,** comment out
+`disable-adding-google-work-accounts.json` in `default.yml` and apply. Google doesn't say
+whether that rule blocks the sign-in, so test it with one new phone before enrolling more.
 
 They need Android MDM (Fleet > **Settings > Integrations > MDM**), which is on. If it is
 ever turned off, every apply fails until the `android_settings:` block in `default.yml`
@@ -196,7 +197,7 @@ screen lock that meets it. Until then, work apps are blocked.
 
 These are also in the folder but not in use, because each one restricts people more:
 `disable-camera.json`, `disable-face-and-biometrics-unlock.json`,
-`disable-adding-work-accounts.json`, `disable-adding-google-work-accounts.json` and
+`disable-adding-work-accounts.json` and
 `set-default-browser-to-chrome.json`. `require-separate-work-profile-lock.json` can't be
 used together with `password-policy.json`: both set `passwordPolicies`, so Fleet would
 apply only one of them.
