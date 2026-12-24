@@ -153,7 +153,9 @@ controls:
   # Fleet applies only the last by name and marks the other as failed.
   android_settings:
     configuration_profiles:
-      - path: ./lib/android/configuration-profiles/password-policy.json
+      # Off for now (2026-12-24): phones that don't meet it have their work profile blocked.
+      # To turn it back on, uncomment the next line.
+      # - path: ./lib/android/configuration-profiles/password-policy.json
       - path: ./lib/android/configuration-profiles/app-install-protection.json
       - path: ./lib/android/configuration-profiles/disable-screen-capture.json
       - path: ./lib/android/configuration-profiles/disable-cross-profile-sharing.json
