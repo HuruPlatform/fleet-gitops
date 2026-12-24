@@ -51,7 +51,9 @@ controls:
 
   # Must stay here: gitops resets every omitted control to its default, and the
   # 2026-12-02 apply without this line turned Windows MDM off for the whole fleet.
-  windows_enabled_and_configured: true
+  # Fleet 5 name; needs server and fleetctl 5.x. Don't apply this file to a 4.x server.
+  # windows_enabled_and_configured: true
+  windows_mdm_enabled: true
 
 #  windows_settings:
 #    custom_settings:
@@ -93,6 +95,9 @@ org_settings:
     server_url: $FLEET_URL
   org_info:
     org_name: Huru
+    # Fleet 5 resets the logos to Fleet's own if they are left out here.
+    org_logo_path_dark_mode: ./lib/images/huru-logo.png
+    org_logo_path_light_mode: ./lib/images/huru-logo.png
   secrets:
     - secret: "$FLEET_GLOBAL_ENROLL_SECRET"
 
