@@ -1,0 +1,15 @@
+- name: LINUX - HURU - SSH root login not allowed
+  platform: linux
+  critical: false
+  description: |-
+    Passes when sshd_config (and drop-ins in /etc/ssh/sshd_config.d/) does not set PermitRootLogin to yes. Absent, no, or prohibit-password are fine.
+  resolution: |-
+    Set `PermitRootLogin no` (or `prohibit-password`) in /etc/ssh/sshd_config, make sure no file in /etc/ssh/sshd_config.d/ sets it to yes, then restart sshd.
+    If you need help, contact the Huru IT team.
+  query: |-
+    SELECT 1 WHERE NOT EXISTS (
+      SELECT 1 FROM augeas
+      WHERE (path = '/etc/ssh/sshd_config' OR path LIKE '/etc/ssh/sshd_config.d/%%')
+        AND label = 'PermitRootLogin'
+        AND value IN ('yes', 'true', '1')
+    );

@@ -1,0 +1,9 @@
+- name: WINDOWS - HURU - Battery healthy
+  platform: windows
+  critical: false
+  description: |-
+    Fails when the battery's full charge capacity has dropped to 80% or less of its design capacity. Desktops (no battery) pass.
+  resolution: |-
+    Run "powercfg /batteryreport" in an elevated Command Prompt and check the full charge capacity.
+    If it is 80% or less of the design capacity, contact the Huru IT team to arrange a battery replacement or device swap.
+  query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM battery WHERE designed_capacity > 0 AND CAST(max_capacity AS REAL) / designed_capacity <= 0.80);

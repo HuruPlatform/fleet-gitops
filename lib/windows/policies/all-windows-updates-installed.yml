@@ -1,0 +1,8 @@
+- name: WINDOWS - HURU - All available updates installed
+  platform: windows
+  critical: false
+  description: |-
+    Fails when Windows Update reports pending updates. Outdated system software risks security vulnerabilities and instability.
+  resolution: |-
+    Open Settings > Windows Update, install all available updates, and restart if asked.
+  query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM windows_updates);

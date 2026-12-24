@@ -1,0 +1,11 @@
+# Version pins need a bump whenever Apple ships a macOS update.
+# Source: fleetdm/fleet it-and-security/lib/macos/policies/latest-macos.yml (synced 2026-12-24)
+- name: MACOS - HURU - Operating system up to date
+  platform: darwin
+  critical: false
+  description: |-
+    Checks that macOS is at or above the latest release of its major version (macOS 27 or macOS 26). macOS 15 and older fail. Outdated macOS risks security vulnerabilities and instability.
+  resolution: |-
+    Install all available updates from  > System Settings > General > Software Update, then restart.
+    If you are still failing after Refetch completes, contact the Huru IT team.
+  query: SELECT 1 FROM os_version WHERE major > 27 OR (major = 27 AND version_compare(version, '27.3.1') >= 0) OR (major = 26 AND version_compare(version, '26.7.5') >= 0);

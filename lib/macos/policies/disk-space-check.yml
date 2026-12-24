@@ -1,0 +1,9 @@
+- name: MACOS - HURU - Sufficient disk space available
+  platform: darwin
+  critical: false
+  description: |-
+    Checks that more than 10% of the startup disk is free. Low disk space causes slowdowns and crashes, and blocks macOS updates.
+  resolution: |-
+    Free up disk space by emptying the Trash, removing large unused files, or uninstalling unused apps.
+    If the issue persists, contact the Huru IT team.
+  query: SELECT 1 FROM mounts WHERE path = '/' AND CAST(blocks_available AS REAL) / blocks > 0.10;

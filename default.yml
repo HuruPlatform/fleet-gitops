@@ -1,88 +1,179 @@
-# For Fleet Free, this file updates policies, queries, agent_options, and controls for all hosts.
-
-# For Fleet Premium, the default.yml file updates policies and queries that run on all hosts ("All teams"). Controls and agent options are updated for hosts on "No team."
+# Huru runs Fleet Free (open source), which has no teams/fleets: everything in
+# this file applies to every enrolled host.
+#
+# Layout: lib/<platform>/<type>/<file>, the same tree as Fleet's it-and-security
+# repo. Only files listed below are deployed. lib/ and fleets/ also hold
+# unmodified reference copies of Fleet's files, listed with the reason they are
+# off in docs/fleet-reference-files.md. Huru's own undeployed files live in
+# archive/. See README.md for how to add a policy, profile or script.
+#
+# Identity rules (renaming these replaces the item in Fleet and loses history):
+#   policies -> the `name:` inside the file, not the file name
+#   scripts  -> the file name
+#   profiles -> PayloadIdentifier inside the .mobileconfig
+#
+# Rollout:
+#   Phase 1 (active)    - the existing Huru configuration, moved to the new layout.
+#   Phase 2 (commented) - new items. Uncomment them in a separate pull request
+#                         once phase 1 is applied and verified in Fleet.
 
 policies:
-  - path: ./lib/macos/policies/macos-cis.policies.yml
+  # Phase 1: existing
+  - path: ./lib/macos/policies/cis-macos-26.yml
+  - path: ./lib/windows/policies/cis-windows-11.yml
+  - path: ./lib/linux/policies/disk-encryption-check.yml
 
-  - path: ./lib/windows/policies/windows-cis.policies.yml
-
-  - path: ./lib/linux/policies/linux-device-health.policies.yml
+  # Phase 2: new (not applied yet)
+  # Windows: swap cis-windows-11.yml above for cis-windows-11-v5.yml. Never list
+  # both: they share policy names. It keeps every existing policy and Huru
+  # override, fixes 33 queries that gave wrong results, and adds 58 CIS v5 checks.
+  # - path: ./lib/windows/policies/cis-windows-11-v5.yml
+  # - path: ./lib/macos/policies/crowdstrike-falcon-active.yml
+  # - path: ./lib/macos/policies/disk-space-check.yml
+  # - path: ./lib/macos/policies/battery-health-check.yml
+  # - path: ./lib/macos/policies/local-admin-count-reasonable.yml
+  # - path: ./lib/macos/policies/latest-macos.yml
+  # - path: ./lib/windows/policies/antivirus-signatures-up-to-date.yml
+  # - path: ./lib/windows/policies/all-windows-updates-installed.yml
+  # - path: ./lib/windows/policies/disk-encryption-check.yml
+  # - path: ./lib/windows/policies/secure-boot-enabled.yml
+  # - path: ./lib/windows/policies/disk-space-check.yml
+  # - path: ./lib/windows/policies/battery-health-check.yml
+  # - path: ./lib/linux/policies/disk-space-check.yml
+  # - path: ./lib/linux/policies/sshd-permitrootlogin-restricted.yml
+  # - path: ./lib/linux/policies/latest-linux.yml
+  # Known-vulnerability checks, copied unmodified from Fleet main
+  # - path: ./lib/all/policies/php2shell-php-patched.yml
+  # - path: ./lib/all/policies/java-november-2026-patched.yml
+  # - path: ./lib/all/policies/tailscale-ssh-forwarding-disabled.yml
+  # - path: ./lib/all/policies/emudhra-compromised-intermediate-cas.yml
 
 reports:
+  # Phase 1: existing - none
+
+  # Phase 2: new (not applied yet)
+  # - path: ./lib/all/reports/collect-operating-system-information.yml
+  # - path: ./lib/all/reports/collect-local-user-accounts.yml
+  # - path: ./lib/all/reports/collect-usb-devices.yml
+  # - path: ./lib/all/reports/collect-listening-ports.yml
+  # - path: ./lib/all/reports/collect-chromium-browser-extensions.yml
+  # - path: ./lib/all/reports/collect-firefox-browser-extensions.yml
+  # - path: ./lib/all/reports/collect-known-vulnerable-chrome-extensions.yml
+  # - path: ./lib/macos/reports/collect-default-browser.yml
+  # - path: ./lib/macos/reports/collect-safari-browser-extensions.yml
+  # - path: ./lib/macos/reports/collect-xprotect-reports.yml
+  # - path: ./lib/macos/reports/collect-macos-27-incompatible-apps.yml
+  # - path: ./lib/macos/reports/detect-apple-intelligence.yml
+  # - path: ./lib/macos/reports/collect-duplicate-app-copies.yml
+  # - path: ./lib/windows/reports/collect-windows-11-hardware-readiness.yml
+  # - path: ./lib/windows/reports/all-arm-hosts.yml
+  # - path: ./lib/windows/reports/all-x86-hosts.yml
+  # - path: ./lib/windows/reports/collect-duplicate-app-copies.yml
+  # - path: ./lib/linux/reports/all-deb-hosts.yml
+  # - path: ./lib/linux/reports/all-rpm-hosts.yml
+
+# Phase 2: new (not applied yet). Uncomment the `labels:` key together with its
+# entries. On Fleet Free, labels group and filter hosts (host list, live
+# reports) but can't target profiles, policies or reports.
+# labels:
+#   - path: ./lib/all/labels/apple-silicon-macos-hosts.yml
+#   - path: ./lib/all/labels/arm-based-windows-hosts.yml
+#   - path: ./lib/all/labels/x86-based-windows-hosts.yml
+#   - path: ./lib/all/labels/debian-based-linux-hosts.yml
+#   - path: ./lib/all/labels/rpm-based-linux-hosts.yml
+#   - path: ./lib/all/labels/arm-based-linux-hosts.yml
+#   - path: ./lib/all/labels/x86-based-linux-hosts.yml
+#   - path: ./lib/all/labels/virtual-machines.yml
+
 agent_options:
-  path: ./lib/agent-options.yml
+  path: ./lib/all/agent-options/agent-options.yml
+
 controls:
   apple_settings:
     configuration_profiles:
-      - path: ./lib/macos/profiles/macos-date-time.mobileconfig
-      - path: ./lib/macos/profiles/macos-disable-bluetooth-file-sharing.mobileconfig
-      - path: ./lib/macos/profiles/macos-disable-content-caching.mobileconfig
-      - path: ./lib/macos/profiles/macos-disable-guest-account.mobileconfig
-      # - path: ./lib/macos/profiles/macos-disable-internet-sharing.mobileconfig
-      - path: ./lib/macos/profiles/macos-disable-media-sharing.mobileconfig
-      - path: ./lib/macos/profiles/macos-disable-safari-safefiles.mobileconfig
-      - path: ./lib/macos/profiles/macos-enable-doh.mobileconfig
-      - path: ./lib/macos/profiles/macos-enable-firewall-logging.mobileconfig
-      - path: ./lib/macos/profiles/macos-enable-gatekeeper.mobileconfig
-      - path: ./lib/macos/profiles/macos-enforce-library-validation.mobileconfig
-      - path: ./lib/macos/profiles/macos-firewall.mobileconfig
-      - path: ./lib/macos/profiles/macos-full-disk-access-for-fleetd.mobileconfig
-      - path: ./lib/macos/profiles/macos-limit-ad-tracking.mobileconfig
-      - path: ./lib/macos/profiles/macos-misc.mobileconfig
-      - path: ./lib/macos/profiles/macos-cis26-restrictions.mobileconfig
-      - path: ./lib/macos/profiles/macos-password.mobileconfig
-      - path: ./lib/macos/profiles/macos-prevent-autologon.mobileconfig
-      - path: ./lib/macos/profiles/macos-secure-terminal-keyboard.mobileconfig
-      # Siri disabled 2026-12-02 (CIS 2.5.2.1, allowAssistant=false in macos-misc).
-      # Re-adding this profile would conflict with that restriction.
-      # - path: ./lib/macos/profiles/macos-enable-siri.mobileconfig
-      - path: ./lib/macos/profiles/macos-automatic-updates.mobileconfig
+      # Phase 1: existing
+      - path: ./lib/macos/configuration-profiles/date-time.mobileconfig
+      - path: ./lib/macos/configuration-profiles/disable-bluetooth-file-sharing.mobileconfig
+      - path: ./lib/macos/configuration-profiles/disable-content-caching.mobileconfig
+      - path: ./lib/macos/configuration-profiles/disable-guest-account.mobileconfig
+      - path: ./lib/macos/configuration-profiles/disable-media-sharing.mobileconfig
+      - path: ./lib/macos/configuration-profiles/disable-safari-safefiles.mobileconfig
+      - path: ./lib/macos/configuration-profiles/enable-doh.mobileconfig
+      - path: ./lib/macos/configuration-profiles/enable-firewall-logging.mobileconfig
+      - path: ./lib/macos/configuration-profiles/enable-gatekeeper.mobileconfig
+      - path: ./lib/macos/configuration-profiles/enforce-library-validation.mobileconfig
+      - path: ./lib/macos/configuration-profiles/firewall.mobileconfig
+      - path: ./lib/macos/configuration-profiles/full-disk-access-for-fleetd.mobileconfig
+      - path: ./lib/macos/configuration-profiles/limit-ad-tracking.mobileconfig
+      - path: ./lib/macos/configuration-profiles/misc.mobileconfig
+      - path: ./lib/macos/configuration-profiles/cis26-restrictions.mobileconfig
+      - path: ./lib/macos/configuration-profiles/password.mobileconfig
+      - path: ./lib/macos/configuration-profiles/prevent-autologon.mobileconfig
+      - path: ./lib/macos/configuration-profiles/secure-terminal-keyboard.mobileconfig
+      # Siri is disabled in misc.mobileconfig (CIS 2.5.2.1). The old "enable siri"
+      # profile is in archive/; adding it back would conflict with that.
+      - path: ./lib/macos/configuration-profiles/automatic-updates.mobileconfig
 
       # CrowdStrike Falcon: the sensor needs all five approvals to come up
-      # healthy; deploy them together with the macos-falcon.sh licensing script.
-      - path: ./lib/macos/profiles/crowdstrike-system-extension.mobileconfig
-      - path: ./lib/macos/profiles/crowdstrike-full-disk-access.mobileconfig
-      - path: ./lib/macos/profiles/crowdstrike-web-filter.mobileconfig
-      - path: ./lib/macos/profiles/crowdstrike-service-management.mobileconfig
-      - path: ./lib/macos/profiles/crowdstrike-notification.mobileconfig
-
-#      - path: ./lib/macos/profiles/macos-chrome-enrollment.mobileconfig
+      # healthy; deploy them together with the crowdstrike-falcon.sh licensing script.
+      - path: ./lib/macos/configuration-profiles/crowdstrike-system-extension.mobileconfig
+      - path: ./lib/macos/configuration-profiles/crowdstrike-full-disk-access.mobileconfig
+      - path: ./lib/macos/configuration-profiles/crowdstrike-web-filter.mobileconfig
+      - path: ./lib/macos/configuration-profiles/crowdstrike-service-management.mobileconfig
+      - path: ./lib/macos/configuration-profiles/crowdstrike-notification.mobileconfig
 
   # Must stay here: gitops resets every omitted control to its default, and the
   # 2026-12-02 apply without this line turned Windows MDM off for the whole fleet.
+  # Fleet 5 renames this key to windows_mdm_enabled. Fleet 4 rejects the new name
+  # and Fleet 5 rejects this one, so change it in the same step as the upgrade.
   windows_enabled_and_configured: true
 
-#  windows_settings:
-#    custom_settings:
-#      - path: ./lib/windows/profiles/windows-firewall.xml
-#      - path: ./lib/windows/profiles/windows-password.xml
-#      - path: ./lib/windows/profiles/windows-screen-lock.xml
-
   scripts:
-#    - path: ../lib/collect-fleetd-logs.sh
-
-    - path: ./lib/macos/scripts/macos-install-update-homebrew.sh
-    - path: ./lib/macos/scripts/macos-see-automatic-enrollment-profile.sh
-    - path: ./lib/macos/scripts/macos-remove-old-nudge.sh
-    - path: ./lib/macos/scripts/macos-mdm-migration.sh
-    - path: ./lib/macos/scripts/macos-system-maintenance.sh
-    - path: ./lib/macos/scripts/macos-mics.sh
-    - path: ./lib/macos/scripts/macos-os-update.sh
-    - path: ./lib/macos/scripts/macos-corp-huru-hosts.sh
-    - path: ./lib/macos/scripts/macos-falcon.sh
+    # Phase 1: existing (renamed to Fleet naming; content unchanged)
+    # macOS
+    - path: ./lib/macos/scripts/install-update-homebrew.sh
+    - path: ./lib/macos/scripts/see-automatic-enrollment-profile.sh
+    - path: ./lib/macos/scripts/remove-old-nudge.sh
+    - path: ./lib/macos/scripts/mdm-migration.sh
+    - path: ./lib/macos/scripts/system-maintenance.sh
+    - path: ./lib/macos/scripts/mics.sh
+    - path: ./lib/macos/scripts/os-update.sh
+    - path: ./lib/macos/scripts/corp-huru-hosts.sh
+    - path: ./lib/macos/scripts/crowdstrike-falcon.sh
 
     # CIS remediation for checks no configuration profile can satisfy, because
     # their queries read live system state or per-user preferences rather than
     # /Library/Managed Preferences. Split by scope: the -user script writes as
     # each logged-in user, the -system script as root.
-    - path: ./lib/macos/scripts/macos-cis-remediate-system.sh
-    - path: ./lib/macos/scripts/macos-cis-remediate-user.sh
-    - path: ./lib/windows/scripts/windows-remove-fleetd.ps1
-    - path: ./lib/windows/scripts/windows-turn-off-mdm.ps1
-    - path: ./lib/windows/scripts/windows-install-bitdefender.ps1
-    - path: ./lib/windows/scripts/windows-CaptureDisable.ps1
-    - path: ./lib/windows/scripts/windows-corp-huru-hosts.ps1
+    - path: ./lib/macos/scripts/cis-remediate-system.sh
+    - path: ./lib/macos/scripts/cis-remediate-user.sh
+
+    # Windows
+    - path: ./lib/windows/scripts/uninstall-fleetd-windows.ps1
+    - path: ./lib/windows/scripts/turn-off-mdm.ps1
+    - path: ./lib/windows/scripts/install-bitdefender.ps1
+    - path: ./lib/windows/scripts/disable-screen-capture.ps1
+    - path: ./lib/windows/scripts/corp-huru-hosts.ps1
+
+    # Phase 2: new (not applied yet)
+    # - path: ./lib/macos/scripts/uninstall-fleetd-macos.sh
+    # - path: ./lib/macos/scripts/enable-touch-id-sudo.sh
+    # - path: ./lib/windows/scripts/enable-ms-defender.ps1
+    # - path: ./lib/windows/scripts/uninstall-zoom.ps1
+    # - path: ./lib/linux/scripts/uninstall-fleetd-linux.sh
+    # - path: ./lib/linux/scripts/update-linux-os.sh
+    # - path: ./lib/all/scripts/configure-npmrc-min-release-age.sh
+    # - path: ./lib/all/scripts/configure-npmrc-min-release-age.ps1
+    # Fixes for the known-vulnerability checks. IT runs these on failing hosts.
+    # - path: ./lib/macos/scripts/remediate-php2shell-macos.sh
+    # - path: ./lib/linux/scripts/remediate-php2shell-linux.sh
+    # - path: ./lib/windows/scripts/mitigate-php2shell-windows.ps1
+    # - path: ./lib/macos/scripts/disable-tailscale-ssh-forwarding-macos.sh
+    # - path: ./lib/linux/scripts/disable-tailscale-ssh-forwarding-linux.sh
+    # - path: ./lib/all/scripts/remove-emudhra-roots-fleetd.sh
+    # - path: ./lib/macos/scripts/remove-emudhra-roots-macos-system.sh
+    # - path: ./lib/windows/scripts/remove-emudhra-roots-fleetd.ps1
+
 org_settings:
   features:
     enable_host_users: true
@@ -96,6 +187,8 @@ org_settings:
   secrets:
     - secret: "$FLEET_GLOBAL_ENROLL_SECRET"
 
+# Existing list, kept as is. Fleet Free ignores this block (App Store/VPP apps need
+# Premium). On Premium, move it to a fleet file: fleetctl rejects it here.
 software:
   app_store_apps:
     - app_store_id: '803453959' # Slack Desktop

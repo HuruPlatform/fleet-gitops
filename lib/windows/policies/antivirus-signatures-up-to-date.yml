@@ -1,0 +1,11 @@
+# Unlike Fleet's version (Microsoft Defender only), this passes for any antivirus
+# registered with Windows Security Center, so Bitdefender counts too.
+- name: WINDOWS - HURU - Antivirus enabled and signatures up to date
+  platform: windows
+  critical: false
+  description: |-
+    Checks Windows Security Center for an antivirus product that is turned on and has up-to-date signatures.
+  resolution: |-
+    Open your antivirus (Bitdefender or Microsoft Defender), make sure protection is on, and run an update.
+    If it still fails, contact the Huru IT team.
+  query: SELECT 1 FROM windows_security_products WHERE type = 'Antivirus' AND state = 'On' AND signatures_up_to_date = 1;

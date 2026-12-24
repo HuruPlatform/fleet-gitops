@@ -1,0 +1,9 @@
+- name: LINUX - HURU - Sufficient disk space available
+  platform: linux
+  critical: false
+  description: |-
+    Checks that more than 10% of the root partition is free. Low disk space causes slowdowns and crashes, and blocks package updates.
+  resolution: |-
+    Free up disk space by clearing package caches, removing large unused files, or uninstalling unused packages.
+    If the issue persists, contact the Huru IT team.
+  query: SELECT 1 FROM mounts WHERE path = '/' AND CAST(blocks_available AS REAL) / blocks > 0.10;

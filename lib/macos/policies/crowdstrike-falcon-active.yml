@@ -1,0 +1,15 @@
+# The team ID and extension identifier match
+# lib/macos/configuration-profiles/crowdstrike-system-extension.mobileconfig.
+- name: MACOS - HURU - CrowdStrike Falcon system extension active
+  platform: darwin
+  critical: true
+  description: |-
+    Checks that the CrowdStrike Falcon system extension is installed and activated. Falcon needs the five CrowdStrike profiles and the crowdstrike-falcon.sh licensing script to come up healthy.
+  resolution: |-
+    Make sure all five CrowdStrike profiles show as installed in  > System Settings > General > Device Management, then run the crowdstrike-falcon.sh script from Fleet.
+    If it still fails, contact the Huru IT team.
+  query: |-
+    SELECT 1 FROM system_extensions
+    WHERE identifier = 'com.crowdstrike.falcon.Agent'
+      AND team = 'X9E956P446'
+      AND lower(replace(state, ' ', '_')) = 'activated_enabled';

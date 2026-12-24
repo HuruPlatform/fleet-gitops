@@ -1,0 +1,9 @@
+- name: WINDOWS - HURU - Sufficient disk space available
+  platform: windows
+  critical: false
+  description: |-
+    Checks that more than 10% of space is free across NTFS drives. Low disk space causes slowdowns and crashes, and blocks Windows updates.
+  resolution: |-
+    Free up disk space by emptying the Recycle Bin, running Disk Cleanup, or uninstalling unused apps.
+    If the issue persists, contact the Huru IT team.
+  query: SELECT 1 WHERE (SELECT CAST(SUM(free_space) AS REAL) / SUM(size) FROM logical_drives WHERE file_system = 'NTFS') > 0.10;

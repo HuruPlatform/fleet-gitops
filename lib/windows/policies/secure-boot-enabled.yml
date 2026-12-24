@@ -1,0 +1,12 @@
+- name: WINDOWS - HURU - Secure Boot enabled
+  platform: windows
+  critical: false
+  description: |-
+    Verifies UEFI Secure Boot is enabled.
+  resolution: |-
+    Secure Boot is turned on in the PC's UEFI firmware settings. Contact the Huru IT team before changing firmware options.
+  query: |-
+    SELECT 1 FROM registry
+    WHERE key = 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\SecureBoot\State'
+      AND name = 'UEFISecureBootEnabled'
+      AND data = '1';

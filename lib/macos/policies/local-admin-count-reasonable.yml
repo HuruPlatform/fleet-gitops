@@ -1,0 +1,16 @@
+- name: MACOS - HURU - Local admin accounts within limit
+  platform: darwin
+  critical: false
+  description: |-
+    Fails when more than five distinct users are in the local admin group, which usually means accounts are over-privileged.
+  resolution: |-
+    Review administrators in  > System Settings > Users & Groups, remove admin rights that aren't needed, and use a standard account day to day.
+    If you need help, contact the Huru IT team.
+  query: |-
+    SELECT 1 WHERE (
+      SELECT COUNT(DISTINCT u.uid)
+      FROM users u
+      INNER JOIN user_groups ug ON u.uid = ug.uid
+      INNER JOIN groups g ON ug.gid = g.gid
+      WHERE g.groupname = 'admin'
+    ) <= 5;

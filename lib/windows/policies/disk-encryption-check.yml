@@ -1,0 +1,9 @@
+- name: WINDOWS - HURU - Disk encryption enabled
+  platform: windows
+  critical: false
+  description: |-
+    Checks that BitLocker protection is on for the system drive. Fleet Free reports this but can't enforce it.
+  resolution: |-
+    Turn on BitLocker in Settings > Privacy & security > Device encryption (or Control Panel > BitLocker Drive Encryption).
+    If you need help, contact the Huru IT team.
+  query: SELECT 1 FROM bitlocker_info WHERE protection_status = 1;
