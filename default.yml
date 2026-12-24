@@ -122,10 +122,10 @@ controls:
       - path: ./lib/macos/configuration-profiles/limit-ad-tracking.mobileconfig
       - path: ./lib/macos/configuration-profiles/misc.mobileconfig
       - path: ./lib/macos/configuration-profiles/cis26-restrictions.mobileconfig
-      # Off for now (2026-12-24): iPhones refuse it and show it as failed. It holds the Mac
-      # password and screen lock rules. To turn it back on, uncomment the next line. Keep
-      # TargetDeviceType 5 in the file: its wrong-password limit would erase an iPhone.
-      # - path: ./lib/macos/configuration-profiles/password.mobileconfig
+      # Macs only: password and screen lock rules. iPhones refuse it, so Fleet shows it as
+      # failed on them. That is expected. Keep TargetDeviceType 5 in the file: without it,
+      # the wrong-password limit would erase an iPhone.
+      - path: ./lib/macos/configuration-profiles/password.mobileconfig
       - path: ./lib/macos/configuration-profiles/prevent-autologon.mobileconfig
       - path: ./lib/macos/configuration-profiles/secure-terminal-keyboard.mobileconfig
       # Siri is disabled in misc.mobileconfig (CIS 2.5.2.1). The old "enable siri"

@@ -66,12 +66,12 @@ managed with configuration profiles.
 **Fleet Free can't target profiles.** Everything under `apple_settings:` in `default.yml`
 is sent to every Mac, iPhone and iPad. What happens next depends on the profile:
 
-- Two are commented out in `default.yml` for now (2026-12-24), because iPhones refuse them
-  and show them as **Failed**. This turns them off on Macs too:
-  - `password.mobileconfig` holds the Mac password and screen lock rules. It is marked
-    Mac-only (`TargetDeviceType` `5`), so its 10-wrong-passwords limit, which would erase an
-    iPhone, never reaches one. **Keep that marker** when turning it back on.
-  - `crowdstrike-notification.mobileconfig` only installs on supervised iPhones.
+- `password.mobileconfig` (Mac password and screen lock rules) is on for Macs only. It is
+  marked Mac-only (`TargetDeviceType` `5`), so iPhones refuse it and Fleet shows it as
+  **Failed** on them. That is expected. **Keep that marker:** without it, the
+  10-wrong-passwords limit would erase an iPhone.
+- `crowdstrike-notification.mobileconfig` is commented out in `default.yml` for now
+  (2026-12-24), because it only installs on supervised iPhones. This turns it off on Macs too.
 - `crowdstrike-web-filter.mobileconfig` has a `ContentFilterUUID` so that iPhones accept it.
   Macs ignore that key, and on an iPhone the filter covers no apps.
 - The rest install. Most do nothing on an iPhone, but these do:
