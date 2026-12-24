@@ -23,7 +23,7 @@ runs:
 
         # fleetctl must match the server's major version: fleetctl 5 rejects Fleet 4
         # config keys and the other way round. So never fall back to "latest".
-        DEFAULT_FLEETCTL_VERSION="4.96.1"
+        DEFAULT_FLEETCTL_VERSION="5.0.1"
         FLEET_VERSION="${FLEET_VERSION%%+*}"
         if [[ ! "$FLEET_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ; then
           echo "Failed to get Fleet version from $FLEET_URL, installing fleetctl $DEFAULT_FLEETCTL_VERSION"

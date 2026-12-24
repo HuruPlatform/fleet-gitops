@@ -106,24 +106,22 @@ Rules that keep existing data safe:
 - `fleetctl gitops` resets anything left out of `default.yml`. Policies, reports,
   labels, scripts and profiles that exist only in the Fleet UI are deleted, and
   omitted `controls` go back to their defaults. Add things in git, not in the UI.
-- Never remove `windows_enabled_and_configured: true`. Without it, the next apply
+- Never remove `windows_mdm_enabled: true`. Without it, the next apply
   turns Windows MDM off for every PC.
 
-## Upgrading to Fleet 5
+## Fleet 5
 
-The server runs 4.96.1. The configuration was tested on 4.96.1 and 5.0.1, and one
-line has to change at the moment of the upgrade:
+The server was upgraded to Fleet 5 on 2026-12-24, and this configuration needs
+Fleet 5 and `fleetctl` 5.x. Don't apply it to a 4.x server.
 
-1. Before: run `fleetctl generate-gitops` and add any `org_settings` the file
-   leaves out, especially `smtp_settings`. Fleet 5 resets every omitted setting,
-   which deletes the stored SMTP password.
-2. With the server upgrade: rename `windows_enabled_and_configured` to
-   `windows_mdm_enabled` in `default.yml`. Fleet 4 rejects the new name and
-   Fleet 5 rejects the old one.
-3. Use `fleetctl` 5, and update `DEFAULT_FLEETCTL_VERSION` in
-   `.github/gitops-action/action.yml`.
-4. Take Fleet's newer `uninstall-fleetd-windows.ps1` and Full Disk Access profile
-   (see [docs/fleet-reference-files.md](docs/fleet-reference-files.md)).
+- **Fleet 5 resets every `org_settings` value that `default.yml` leaves out**,
+  without a warning for most of them. If you set something in the Fleet UI (email,
+  single sign-on, webhooks, host expiry, logos), add it to `default.yml` too, or the
+  next apply clears it. For email that includes the stored SMTP password.
+- Fleet 5 shows fleetd as "Fleet" instead of "Fleet osquery" in Windows Installed
+  apps. `uninstall-fleetd-windows.ps1` recognises both names.
+- After each server upgrade, update `DEFAULT_FLEETCTL_VERSION` in
+  `.github/gitops-action/action.yml` to match.
 
 Guide: [Upgrade to Fleet 5](https://fleetdm.com/guides/upgrade-to-fleet-5).
 

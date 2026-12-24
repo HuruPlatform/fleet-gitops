@@ -5,17 +5,17 @@ Synced with Fleet's own repo ([`it-and-security/`](https://github.com/fleetdm/fl
 Everything below is either waiting for phase 2 or an unmodified copy of Fleet's file, kept for reference.
 
 Before enabling a reference file, read it: many use Fleet's Slack channels, `$DOGFOOD_*` variables or
-labels that don't exist here, and some use Fleet 5 keys that Fleet 4 rejects.
+labels that don't exist here, and some need setup Huru doesn't have.
 
 ## Newer version available in Fleet main
 
-We deploy an older, unedited copy of these files. They stay as they are in phase 1, so nothing existing changes.
+We deploy an older copy of these files. They stay as they are in phase 1, so nothing existing changes.
 
 | File | What main changed |
 |---|---|
 | `lib/linux/policies/disk-encryption-check.yml` | main checks the disk behind `/`; ours only checks `/dev/dm-1`. Keep our `name:` when copying the query. |
 | `lib/macos/configuration-profiles/full-disk-access-for-fleetd.mobileconfig` | main adds the path `/opt/orbit/bin/orbit/macos/stable/Fleet`, which a later fleetd release will use. Needed before that release, or fleetd loses Full Disk Access. |
-| `lib/windows/scripts/uninstall-fleetd-windows.ps1` | main's version (in `docs/solutions/windows/scripts/`) also turns off MDM and finds fleetd under its Fleet 5 name, "Fleet". Needed before Fleet 5. |
+| `lib/windows/scripts/uninstall-fleetd-windows.ps1` | Huru's copy already finds fleetd under its Fleet 5 name. main's version (in `docs/solutions/windows/scripts/`) also turns off Windows MDM first and cleans up leftover installer entries. |
 | `lib/macos/configuration-profiles/disable-guest-account.mobileconfig` | only a display name changed. No need to take it. |
 
 ## Huru's version is kept (27)
