@@ -137,7 +137,7 @@ with configuration profiles instead, which enforce settings on the device.
 
 | File in `lib/android/configuration-profiles/` | What it does |
 |---|---|
-| `password-policy.json` | 8 characters with letters and symbols, no reuse of the last 5, changed yearly, unlock with the password once a day |
+| `password-policy.json` | The phone needs a screen lock: a PIN of at least 4 digits without repeats (4444) or sequences (1234), or a password of at least 4 characters. A pattern isn't enough |
 | `app-install-protection.json` | Blocks apps from outside Google Play and keeps Play Protect on |
 | `disable-screen-capture.json` | Blocks screenshots and screen recording, as on Macs and Windows |
 | `disable-cross-profile-sharing.json` | Stops work data being copied or shared to personal apps |
@@ -192,7 +192,7 @@ Apps installed this way are outside the work profile, so the screenshot and data
 profiles above don't cover them, and Fleet can't add, block or remove them.
 
 `password-policy` shows as **Failed** with `USER_ACTION` until the phone's owner sets a
-password that meets it.
+screen lock that meets it. Until then, work apps are blocked.
 
 These are also in the folder but not in use, because each one restricts people more:
 `disable-camera.json`, `disable-face-and-biometrics-unlock.json`,
@@ -200,6 +200,10 @@ These are also in the folder but not in use, because each one restricts people m
 `set-default-browser-to-chrome.json`. `require-separate-work-profile-lock.json` can't be
 used together with `password-policy.json`: both set `passwordPolicies`, so Fleet would
 apply only one of them.
+
+**After changing an Android profile, check a phone in Fleet.** Google checks the values only
+when Fleet sends them, so a dry run can pass and still fail on the phones. One bad value
+makes every Android profile show as Failed. The phones keep the last rules Google accepted.
 
 Source: Fleet main's
 [`docs/solutions/android/`](https://github.com/fleetdm/fleet/tree/main/docs/solutions/android).

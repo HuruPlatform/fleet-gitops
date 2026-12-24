@@ -12,7 +12,7 @@ Android files are in `lib/android/configuration-profiles/`. iPhone files are in
 |---|---|---|
 | 7.7 Clear desk and clear screen | `lock-screen-timeout`: locks after 5 minutes. `lock-screen-privacy`: hides the content of work notifications while locked | `install-passcode.xml`: locks after 5 minutes. `ios-restrictions`: no notification history, Today view or Control Center while locked |
 | 8.1 User endpoint devices | All profiles below | All profiles below |
-| 8.5 Secure authentication | `password-policy`: 8 characters with letters and symbols. `lock-screen-privacy`: no unlocking by trusted place or device. `require-company-account`: company Google Workspace accounts only | `install-passcode.xml`: at least 6 digits, no simple codes such as 123456 |
+| 8.5 Secure authentication | `password-policy`: a PIN of at least 4 digits, no repeats or sequences. `lock-screen-privacy`: no unlocking by trusted place or device. `require-company-account`: company Google Workspace accounts only | `install-passcode.xml`: at least 6 digits, no simple codes such as 123456 |
 | 8.7 Protection against malware | `app-install-protection`: Google Play only, Play Protect always on | `ios-restrictions`: no apps from unknown company developers, Safari fraud warnings on |
 | 8.8 Technical vulnerabilities | `minimum-android-version`: Android 14 or later | Fleet lists each iPhone's iOS version. Fleet Free can't enforce one |
 | 8.10 Information deletion | Turning off MDM for the phone in Fleet deletes the work profile | Turning off MDM for the phone in Fleet removes the managed apps and their data |
