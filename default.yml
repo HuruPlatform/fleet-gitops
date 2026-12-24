@@ -122,7 +122,10 @@ controls:
       - path: ./lib/macos/configuration-profiles/limit-ad-tracking.mobileconfig
       - path: ./lib/macos/configuration-profiles/misc.mobileconfig
       - path: ./lib/macos/configuration-profiles/cis26-restrictions.mobileconfig
-      - path: ./lib/macos/configuration-profiles/password.mobileconfig
+      # Off for now (2026-12-24): iPhones refuse it and show it as failed. It holds the Mac
+      # password and screen lock rules. To turn it back on, uncomment the next line. Keep
+      # TargetDeviceType 5 in the file: its wrong-password limit would erase an iPhone.
+      # - path: ./lib/macos/configuration-profiles/password.mobileconfig
       - path: ./lib/macos/configuration-profiles/prevent-autologon.mobileconfig
       - path: ./lib/macos/configuration-profiles/secure-terminal-keyboard.mobileconfig
       # Siri is disabled in misc.mobileconfig (CIS 2.5.2.1). The old "enable siri"
@@ -135,7 +138,8 @@ controls:
       - path: ./lib/macos/configuration-profiles/crowdstrike-full-disk-access.mobileconfig
       - path: ./lib/macos/configuration-profiles/crowdstrike-web-filter.mobileconfig
       - path: ./lib/macos/configuration-profiles/crowdstrike-service-management.mobileconfig
-      - path: ./lib/macos/configuration-profiles/crowdstrike-notification.mobileconfig
+      # Off for now: needs a supervised iPhone, so iPhones show it as failed.
+      # - path: ./lib/macos/configuration-profiles/crowdstrike-notification.mobileconfig
       # iPhone and iPad. Fleet Free can't target profiles, so every profile in this list
       # is sent to Macs, iPhones and iPads alike. Only add iOS settings that macOS ignores.
       - path: ./lib/ios/configuration-profiles/ios-restrictions.mobileconfig
